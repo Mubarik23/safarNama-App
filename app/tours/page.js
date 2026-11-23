@@ -9,9 +9,21 @@ export default function ToursPage() {
   const [selectedCity, setSelectedCity] = useState('all');
   const [customCityInput, setCustomCityInput] = useState('');
   const [toursList, setToursList] = useState(INITIAL_TOURS);
+  const [bookingNotice, setBookingNotice] = useState('');
 
-  const categories = ['all', 'Expedition & Treks', 'Family & Leisure', 'Honeymoon & Luxury', 'Short Getaways'];
-  const cities = ['all', 'Islamabad', 'Lahore', 'Karachi', 'Peshawar', 'Quetta', 'Multan'];
+  // Derive filter values from the dataset so they can never drift out of sync.
+  const categories = ['all', ...Array.from(new Set(toursList.map((t) => t.category).filter(Boolean))).sort()];
+  const cities = [
+    'all',
+    ...Array.from(
+      new Set(
+        toursList
+          .flatMap((t) => t.departureCities || [])
+          .map((city) => city.replace(/\s*\(.*?\)\s*/g, '').trim())
+          .filter(Boolean)
+      )
+    ).sort(),
+  ];
 
   const handleBookAnyCity = (cityName) => {
     const cleanCity = (cityName || customCityInput).trim();
@@ -44,12 +56,30 @@ export default function ToursPage() {
 
     setToursList([newTour, ...toursList]);
     setCustomCityInput('');
-    alert(`🎉 Custom Tour Created for ${formatted}!\n\nPackage: ${newTour.title}\nDuration: 4 Days / 3 Nights\nPrice: PKR 45,000 / person\nAC Transport & Hotel Included.\n\nReady for checkout!`);
+    setBookingNotice(
+      `Sample package created for ${formatted} (4 days / 3 nights, from PKR 45,000 per traveler). Online checkout is not connected yet — save this package for your records.`
+    );
+  };
+
+  const bookTour = (tour) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('safarnama_tour_requests') || '[]');
+      const requests = Array.isArray(saved) ? saved : [];
+      requests.unshift({ tourId: tour.id, title: tour.title, pricePKR: tour.pricePKR, savedAt: new Date().toISOString() });
+      localStorage.setItem('safarnama_tour_requests', JSON.stringify(requests.slice(0, 20)));
+      setBookingNotice(`${tour.title} saved to this browser. Online booking/payment is not connected yet.`);
+    } catch (err) {
+      console.error('Could not save tour request:', err);
+      setBookingNotice(`You selected ${tour.title}. Online booking/payment is not connected yet.`);
+    }
   };
 
   const filtered = toursList.filter((tour) => {
     const matchCat = selectedCategory === 'all' || tour.category === selectedCategory;
-    const matchCity = selectedCity === 'all' || (tour.departureCities || []).includes(selectedCity);
+    const normalizedCities = (tour.departureCities || []).map((city) =>
+      city.replace(/\s*\(.*?\)\s*/g, '').trim()
+    );
+    const matchCity = selectedCity === 'all' || normalizedCities.includes(selectedCity);
     return matchCat && matchCity;
   });
 
@@ -140,9 +170,36 @@ export default function ToursPage() {
         </div>
       </div>
 
+      {bookingNotice && (
+        <div className="tour-booking-notice" role="status">
+          <i className="fa-solid fa-circle-info text-teal"></i>
+          <span>{bookingNotice}</span>
+          <button type="button" onClick={() => setBookingNotice('')} aria-label="Dismiss notice">
+            <i className="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      )}
+
       {/* Tours Grid */}
       <div className="tours-grid">
-        {filtered.map((tour) => (
+        {filtered.length === 0 ? (
+          <div className="empty-results-box">
+            <i className="fa-solid fa-map-location-dot text-muted"></i>
+            <h3 className="empty-title">No tour packages found</h3>
+            <p className="empty-desc">Try another category or departure city.</p>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => {
+                setSelectedCategory('all');
+                setSelectedCity('all');
+              }}
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+        filtered.map((tour) => (
           <div key={tour.id} className="tour-card glass-panel">
             <div className="tour-image-wrap" style={{ position: 'relative', height: '220px', width: '100%' }}>
               <Image
@@ -178,14 +235,14 @@ export default function ToursPage() {
                 </div>
                 <button
                   className="btn-primary-sm"
-                  onClick={() => alert(`Selected ${tour.title}! Real-time booking integration ready via Supabase.`)}
+                  onClick={() => bookTour(tour)}
                 >
                   Book Seat
                 </button>
               </div>
             </div>
           </div>
-        ))}
+        )))}
       </div>
     </div>
   );

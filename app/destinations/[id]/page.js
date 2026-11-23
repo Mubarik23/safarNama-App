@@ -3,30 +3,29 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { INITIAL_DESTINATIONS } from '../../../lib/data/destinations';
 import { INITIAL_HOTELS } from '../../../lib/data/hotels';
 import { INITIAL_ROAD_ALERTS } from '../../../lib/data/roadAlerts';
 import SaveButton from '../../../components/SaveButton';
 
-export default function DestinationDetailPage({ params }) {
-  const { id } = params;
+export default function DestinationDetailPage() {
+  const routeParams = useParams();
+  const id = Array.isArray(routeParams.id) ? routeParams.id[0] : routeParams.id;
 
   const destination = useMemo(() => {
     return INITIAL_DESTINATIONS.find((d) => d.id === id);
   }, [id]);
 
-  if (!destination) {
-    notFound();
-  }
-
   // Find nearby hotels / resorts for this destination
   const nearbyHotels = useMemo(() => {
+    if (!destination) return [];
     return INITIAL_HOTELS.filter((h) => h.destinationId === destination.id);
-  }, [destination.id]);
+  }, [destination]);
 
   // Find relevant road alert for the destination
   const relevantRoad = useMemo(() => {
+    if (!destination) return INITIAL_ROAD_ALERTS[0];
     return INITIAL_ROAD_ALERTS.find((r) => {
       const text = `${r.highway} ${r.section}`.toLowerCase();
       return (
@@ -36,6 +35,11 @@ export default function DestinationDetailPage({ params }) {
       );
     }) || INITIAL_ROAD_ALERTS[0];
   }, [destination]);
+
+  // All hooks must run before the conditional notFound() call.
+  if (!destination) {
+    notFound();
+  }
 
   return (
     <div className="destination-detail-page">

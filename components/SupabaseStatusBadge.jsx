@@ -15,7 +15,7 @@ export default function SupabaseStatusBadge() {
     async function checkConn() {
       try {
         const supabase = createClient();
-        const url = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+        const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '';
         
         if (!supabase) {
           setStatus({
@@ -27,8 +27,8 @@ export default function SupabaseStatusBadge() {
           return;
         }
 
-        // Ping session or auth settings to verify Supabase connectivity
-        const { data, error } = await supabase.auth.getSession();
+        // getSession() only reads the local session; it does not verify network connectivity.
+        const { error } = await supabase.auth.getSession();
         
         if (error) {
           setStatus({
@@ -41,7 +41,7 @@ export default function SupabaseStatusBadge() {
           setStatus({
             loading: false,
             connected: true,
-            message: 'Connected (SSR & Client)',
+            message: 'Client configured (network not verified)',
             projectUrl: url
           });
         }
@@ -59,7 +59,7 @@ export default function SupabaseStatusBadge() {
   }, []);
 
   return (
-    <div className="supabase-badge-pill" title={`Supabase Project: ${status.projectUrl || 'mwrkvzcbjrchtmallzml'}`}>
+    <div className="supabase-badge-pill" title={`Supabase Project: ${status.projectUrl || 'not configured'}`}>
       <span
         className="supabase-status-dot"
         style={{
@@ -68,7 +68,7 @@ export default function SupabaseStatusBadge() {
         }}
       ></span>
       <span>
-        {status.loading ? 'Connecting Supabase...' : status.connected ? 'Supabase Connected' : 'Supabase Offline'}
+        {status.loading ? 'Checking Supabase...' : status.connected ? 'Supabase Client Ready' : 'Supabase Unavailable'}
       </span>
     </div>
   );

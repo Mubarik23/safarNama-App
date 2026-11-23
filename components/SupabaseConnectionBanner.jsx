@@ -6,6 +6,8 @@ import { createClient } from '../lib/supabase/client';
 export default function SupabaseConnectionBanner() {
   const [testResult, setTestResult] = useState(null);
   const [testing, setTesting] = useState(false);
+  const projectUrl =
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || 'not configured';
 
   async function runTest() {
     setTesting(true);
@@ -14,13 +16,15 @@ export default function SupabaseConnectionBanner() {
       if (!supabase) {
         setTestResult({
           success: true,
-          message: 'Running in Local Dataset Mode (Supabase optional)',
+          message: 'Running in Local Dataset Mode (Supabase not configured). Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local to enable it.',
           latency: '< 1ms',
           session: 'Guest / Anonymous'
         });
         return;
       }
       const startTime = performance.now();
+      // getSession() reads the local auth session; it does not contact Supabase.
+      // A real connectivity check requires a network request via a server route.
       const { data, error } = await supabase.auth.getSession();
       const duration = Math.round(performance.now() - startTime);
 
@@ -33,7 +37,7 @@ export default function SupabaseConnectionBanner() {
       } else {
         setTestResult({
           success: true,
-          message: 'Connected via @supabase/ssr! Ready for Auth & Database operations.',
+          message: `Supabase client initialized for ${projectUrl} (network connectivity not verified).`,
           latency: `${duration}ms`,
           session: data.session ? 'Active User Session' : 'Anonymous / Public Access'
         });
@@ -51,6 +55,7 @@ export default function SupabaseConnectionBanner() {
 
   useEffect(() => {
     runTest();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -61,15 +66,15 @@ export default function SupabaseConnectionBanner() {
         </div>
         <div>
           <div className="supabase-banner-title">
-            <span>Next.js App Router &amp; Supabase Active</span>
+            <span>Next.js App Router &amp; Supabase Integration</span>
             <span className="badge-subtle" style={{ color: '#10b981', borderColor: 'rgba(16,185,129,0.4)' }}>
-              Project: mwrkvzcbjrchtmallzml
+              Project: {projectUrl}
             </span>
           </div>
           <div className="supabase-banner-subtitle">
             {testResult
               ? `${testResult.message} (${testResult.latency})`
-              : 'Initializing Supabase SSR connection...'}
+              : 'Checking Supabase client configuration...'}
           </div>
         </div>
       </div>

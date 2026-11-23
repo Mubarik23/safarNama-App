@@ -53,15 +53,15 @@ export default function RootLayout({ children }) {
         <link rel="alternate icon" href="/favicon.ico" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Root layout fonts are global in the App Router (not page-scoped). */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
         <link
           rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-          crossOrigin="anonymous"
-          referrerPolicy="no-referrer"
         />
         {/* Leaflet CSS for Pakistan Map */}
         <link
@@ -82,7 +82,7 @@ export default function RootLayout({ children }) {
         {/* Application Header */}
         <Header />
 
-        {/* Real-time Northern Roads Ticker */}
+        {/* Curated Northern Roads Reference Ticker */}
         <RoadsTicker />
 
         {/* Main Application Content */}

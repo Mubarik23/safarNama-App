@@ -1,59 +1,74 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { POPULAR_DESTINATIONS } from '../../lib/data/budgetData';
 
-export default function AIPlannerPage() {
-  const [destination, setDestination] = useState('Hunza Valley');
+function AIPlannerContent() {
+  const searchParams = useSearchParams();
+  const destinationParam = searchParams.get('destination');
+
+  const [destination, setDestination] = useState('hunza');
   const [days, setDays] = useState(5);
-  const [budget, setBudget] = useState('Comfort (PKR 50k - 100k)');
   const [travelers, setTravelers] = useState('Family (2 Adults + Kids)');
   const [itinerary, setItinerary] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  // Accept links such as /ai-planner?destination=skardu from the budget calculator.
+  useEffect(() => {
+    if (!destinationParam) return;
+    const match = POPULAR_DESTINATIONS.find(
+      (d) =>
+        d.id.toLowerCase() === destinationParam.toLowerCase() ||
+        d.name.toLowerCase() === destinationParam.toLowerCase()
+    );
+    if (match) setDestination(match.id);
+  }, [destinationParam]);
+
+  const selectedDestination =
+    POPULAR_DESTINATIONS.find((d) => d.id === destination) || POPULAR_DESTINATIONS[0];
+
   const generatePlan = () => {
     setLoading(true);
     setTimeout(() => {
+      const highlights = selectedDestination.highlights || [];
+      const schedule = [];
+
+      for (let day = 1; day <= days; day++) {
+        if (day === 1) {
+          schedule.push({
+            day,
+            title: `Arrival & Acclimatization in ${selectedDestination.name}`,
+            details: `Travel to ${selectedDestination.name} via the main highway. Check in, rest, and enjoy an evening walk through the local bazaar. ${selectedDestination.jeepRequiredNotes || ''}`,
+            stay: 'Verified local hotel or guesthouse',
+          });
+        } else if (day === days) {
+          schedule.push({
+            day,
+            title: 'Scenic Return Journey',
+            details: `Breakfast at the hotel, final souvenir shopping in ${selectedDestination.name}, and a safe drive back with daylight stops along the route.`,
+            stay: 'Return journey',
+          });
+        } else {
+          const highlight = highlights[(day - 2) % Math.max(highlights.length, 1)] || 'Local exploration';
+          schedule.push({
+            day,
+            title: `Explore ${highlight}`,
+            details: `Spend the day visiting ${highlight} in ${selectedDestination.name}. Allow time for photography, a regional lunch, and an early return before dark on mountain roads.`,
+            stay: 'Verified local hotel or guesthouse',
+          });
+        }
+      }
+
       setItinerary({
-        destination,
+        destination: selectedDestination.name,
         days,
-        budget,
         travelers,
-        schedule: [
-          {
-            day: 1,
-            title: `Arrival & Acclimatization in ${destination}`,
-            details: 'Depart via Hazara Motorway / KKH. Check into mountain resort. Evening walk along ancient bazaar and local chai stop.',
-            stay: 'Heritage Mountain Lodge'
-          },
-          {
-            day: 2,
-            title: 'Iconic Forts & Cultural Exploration',
-            details: 'Visit Altit and Baltit forts. Sunset viewpoint at Eagle’s Nest overlooking Rakaposhi and Ladyfinger peaks.',
-            stay: 'Lakeside Pod'
-          },
-          {
-            day: 3,
-            title: 'Attabad Lake & Passu Glacier Hike',
-            details: 'Jet-ski boating on turquoise waters of Attabad Lake. Cross the suspension bridge at Hussaini. Drive past Passu Cones.',
-            stay: 'Glacier View Resort'
-          },
-          {
-            day: 4,
-            title: 'High Altitude Khunjerab Pass Expedition',
-            details: 'Drive to 4,693m Pak-China border. Highest ATM in the world. Spot Himalayan Ibex and Golden Marmots.',
-            stay: 'Sost Silk Route Hotel'
-          },
-          {
-            day: 5,
-            title: 'Scenic Return via Babusar Pass',
-            details: 'Descend through Chilas and cross 4,173m Babusar Pass into Naran Kaghan valley. Final souvenir shopping.',
-            stay: 'Return Journey'
-          }
-        ]
+        schedule,
       });
       setLoading(false);
-    }, 1200);
+    }, 600);
   };
 
   return (
@@ -79,12 +94,12 @@ export default function AIPlannerPage() {
 
       <div className="page-header-box">
         <div className="badge-subtle" style={{ color: '#38bdf8', borderColor: 'rgba(56,189,248,0.4)' }}>
-          <i className="fa-solid fa-wand-magic-sparkles text-cyan"></i> AI Trip Architect
+          <i className="fa-solid fa-wand-magic-sparkles text-cyan"></i> Smart Itinerary Builder
         </div>
         <h1 className="page-title">SafarAI Domestic Itinerary Generator</h1>
         <p className="page-description">
-          Generate an intelligent, day-by-day Pakistan domestic travel itinerary optimized with live road alerts,
-          terrain ratings, and authentic local PKR budgets.
+          Build a day-by-day Pakistan itinerary from verified destination highlights, seasonal notes, and road guidance.
+          Plans are generated locally from the SafarNama dataset; no external AI service is connected.
         </p>
       </div>
 
@@ -94,27 +109,27 @@ export default function AIPlannerPage() {
           <h3 style={{ fontSize: '1.25rem', color: '#f8fafc', marginBottom: '20px' }}>Trip Parameters</h3>
 
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: '#94a3b8', marginBottom: '6px' }}>
+            <label htmlFor="ai-destination" style={{ display: 'block', fontSize: '0.85rem', color: '#94a3b8', marginBottom: '6px' }}>
               Where do you want to go?
             </label>
             <select
+              id="ai-destination"
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
               style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(255,255,255,0.1)', color: '#f8fafc' }}
             >
-              <option value="Hunza Valley">Hunza Valley & Khunjerab</option>
-              <option value="Skardu & Deosai">Skardu & Deosai Plains</option>
-              <option value="Swat & Kalam">Swat Valley & Kalam</option>
-              <option value="Fairy Meadows">Fairy Meadows & Nanga Parbat</option>
-              <option value="Gwadar & Makran">Gwadar & Makran Coast</option>
+              {POPULAR_DESTINATIONS.map((dest) => (
+                <option key={dest.id} value={dest.id}>{dest.name}</option>
+              ))}
             </select>
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: '#94a3b8', marginBottom: '6px' }}>
+            <label htmlFor="ai-days" style={{ display: 'block', fontSize: '0.85rem', color: '#94a3b8', marginBottom: '6px' }}>
               Trip Duration (Days): {days} Days
             </label>
             <input
+              id="ai-days"
               type="range"
               min="3"
               max="12"
@@ -125,10 +140,11 @@ export default function AIPlannerPage() {
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: '#94a3b8', marginBottom: '6px' }}>
+            <label htmlFor="ai-travelers" style={{ display: 'block', fontSize: '0.85rem', color: '#94a3b8', marginBottom: '6px' }}>
               Travel Group:
             </label>
             <select
+              id="ai-travelers"
               value={travelers}
               onChange={(e) => setTravelers(e.target.value)}
               style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(255,255,255,0.1)', color: '#f8fafc' }}
@@ -147,7 +163,7 @@ export default function AIPlannerPage() {
             style={{ width: '100%', marginTop: '10px', padding: '14px' }}
           >
             <i className={`fa-solid ${loading ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'}`}></i>{' '}
-            {loading ? 'Consulting Gemini & Supabase...' : 'Generate Itinerary'}
+            {loading ? 'Building itinerary...' : 'Generate Itinerary'}
           </button>
         </div>
 
@@ -166,7 +182,7 @@ export default function AIPlannerPage() {
 
           {itinerary && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {itinerary.schedule.slice(0, itinerary.days).map((item) => (
+              {itinerary.schedule.map((item) => (
                 <div key={item.day} style={{ background: 'rgba(15,23,42,0.6)', padding: '14px 18px', borderRadius: '12px', borderLeft: '3px solid #38bdf8' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#38bdf8' }}>DAY {item.day}</span>
@@ -217,5 +233,13 @@ export default function AIPlannerPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AIPlannerPage() {
+  return (
+    <Suspense fallback={<div className="page-loading-skeleton">Loading Trip Planner...</div>}>
+      <AIPlannerContent />
+    </Suspense>
   );
 }

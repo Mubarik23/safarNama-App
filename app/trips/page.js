@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -22,7 +22,18 @@ function TripsContent() {
   const [customDays, setCustomDays] = useState([]);
   const [tripSaved, setTripSaved] = useState(false);
 
+  // Support navigating from a destination page while already on /trips.
+  useEffect(() => {
+    if (addDestinationId) setSelectedDestinationId(addDestinationId);
+  }, [addDestinationId]);
+
   const selectedDestination = INITIAL_DESTINATIONS.find((d) => d.id === selectedDestinationId) || INITIAL_DESTINATIONS[0];
+
+  // Nearby stays for budget calculation
+  const nearbyStays = useMemo(
+    () => INITIAL_HOTELS.filter((h) => h.destinationId === selectedDestinationId),
+    [selectedDestinationId]
+  );
 
   // Initialize or update stops and day schedule when destination or duration changes
   useEffect(() => {
@@ -42,10 +53,8 @@ function TripsContent() {
       }
       setCustomDays(daysArr);
     }
-  }, [selectedDestinationId, tripDurationDays, departureCity]);
+  }, [selectedDestination, selectedDestinationId, tripDurationDays, departureCity, nearbyStays]);
 
-  // Nearby stays for budget calculation
-  const nearbyStays = INITIAL_HOTELS.filter((h) => h.destinationId === selectedDestinationId);
   const avgStayPrice = nearbyStays[0]?.pricePerNightPKR || 18000;
 
   // Road advisory for the route

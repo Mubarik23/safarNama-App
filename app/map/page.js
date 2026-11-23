@@ -22,7 +22,7 @@ function MapContent() {
         </div>
         <h1 className="page-title">Explore Pakistan on the Map</h1>
         <p className="page-description">
-          Find tourist destinations, mountain valleys, lakes, verified stays, and real-time highway clearance across Gilgit-Baltistan, KPK, Balochistan, Punjab, Sindh, and Azad Kashmir.
+          Find tourist destinations, mountain valleys, lakes, verified stays, and highway reference advisories across Gilgit-Baltistan, KPK, Balochistan, Punjab, Sindh, and Azad Kashmir.
         </p>
       </div>
 

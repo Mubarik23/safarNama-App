@@ -27,6 +27,7 @@ const STORAGE_KEYS = {
   NOTIFICATIONS: 'safarnama_notifications_v1'
 };
 
+// Illustrative sample records for the static demo — NOT real transactions.
 const INITIAL_BOOKINGS = [
   {
     id: "BK-PK-98214",
@@ -89,9 +90,10 @@ const INITIAL_PROMO_CODES = [
 ];
 
 export const CURRENCY_RATES = {
-  PKR: { code: "PKR", symbol: "Rs.", rate: 1.0, name: "Pakistani Rupee" },
+  PKR: { code: "PKR", symbol: "Rs.", rate: 1.0, name: "Pakistani Rupee", locale: "en-PK" },
   USD: { code: "USD", symbol: "$", rate: 0.0036, name: "US Dollar" },
   EUR: { code: "EUR", symbol: "€", rate: 0.0033, name: "Euro" },
+  GBP: { code: "GBP", symbol: "£", rate: 0.0031, name: "British Pound" },
   SAR: { code: "SAR", symbol: "SAR", rate: 0.0135, name: "Saudi Riyal" },
   AED: { code: "AED", symbol: "AED", rate: 0.0132, name: "UAE Dirham" }
 };
@@ -246,12 +248,17 @@ class StateManager {
   }
 
   formatPrice(pkrAmount) {
-    const curr = CURRENCY_RATES[this.currency] || CURRENCY_RATES.PKR;
-    const converted = pkrAmount * curr.rate;
-    if (this.currency === 'PKR') {
-      return `Rs. ${Math.round(converted).toLocaleString('en-PK')}`;
+    const amount = Number(pkrAmount);
+    const safeAmount = Number.isFinite(amount) ? amount : 0;
+    const curr = CURRENCY_RATES[this.currency];
+
+    // Unknown/unsupported currency codes should never silently print PKR.
+    if (!curr) {
+      return `${this.currency || 'PKR'} ${Math.round(safeAmount).toLocaleString()}`;
     }
-    return `${curr.symbol} ${Math.round(converted).toLocaleString()}`;
+
+    const converted = safeAmount * curr.rate;
+    return `${curr.symbol} ${Math.round(converted).toLocaleString(curr.locale || 'en-US')}`;
   }
 
   // --- Theme ---
@@ -306,9 +313,10 @@ class StateManager {
     const newBooking = {
       id: bookingId,
       bookedAt: new Date().toISOString(),
-      bookingStatus: "CONFIRMED",
-      paymentStatus: "CONFIRMED",
-      qrCodeData: `SAFARNAMA:${bookingId}:${bookingData.itemId}:${bookingData.leadTraveler.fullName.replace(/\s+/g, '_')}`,
+      // Static demo only: no gateway is called, so no payment is ever collected.
+      bookingStatus: "DEMO",
+      paymentStatus: "DEMO_NO_PAYMENT",
+      qrCodeData: `SAFARNAMA:DEMO:${bookingId}:${bookingData.itemId}:${bookingData.leadTraveler.fullName.replace(/\s+/g, '_')}`,
       ...bookingData
     };
 
@@ -327,8 +335,8 @@ class StateManager {
 
     // Send instant real-time notification
     this.addNotification({
-      title: "Booking Confirmed! 🎉",
-      message: `Your domestic trip "${newBooking.title}" has been confirmed with voucher ID ${bookingId}.`,
+      title: "Demo Booking Created 🎉",
+      message: `Demo voucher ${bookingId} for "${newBooking.title}" was saved locally. No payment was processed.`,
       type: "booking"
     });
 

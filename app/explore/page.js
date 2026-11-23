@@ -1,19 +1,39 @@
 'use client';
 
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { INITIAL_DESTINATIONS } from '../../lib/data/destinations';
 import DestinationCard from '../../components/DestinationCard';
 import Link from 'next/link';
 
+// Destination data stores bestSeason as free text (e.g. "May to October
+// (Babusar opens June-Oct)"), so derive season matches from that text.
+const seasonPatterns = {
+  summer: /april|may|june|july|august|september|all year round/i,
+  autumn: /autumn|october|november|all year round/i,
+  spring: /march|april|all year round/i,
+  winter: /december|january|february|skiing|october to march|all year round/i,
+};
+
 function ExploreContent() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
+  const initialRegion = searchParams.get('region') || 'all';
+  const initialSeason = searchParams.get('season') || 'all';
   const initialQuery = searchParams.get('q') || '';
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [selectedRegion, setSelectedRegion] = useState('all');
+  const [selectedRegion, setSelectedRegion] = useState(initialRegion);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [selectedSeason, setSelectedSeason] = useState(initialSeason);
+
+  // Keep filters in sync when navigating client-side to a new query string.
+  useEffect(() => {
+    setSearchQuery(initialQuery);
+    setSelectedRegion(initialRegion);
+    setSelectedCategory(initialCategory);
+    setSelectedSeason(initialSeason);
+  }, [initialQuery, initialRegion, initialCategory, initialSeason]);
   const [sortBy, setSortBy] = useState('featured'); // 'featured' | 'name-asc' | 'price-asc' | 'price-desc'
 
   const regions = [
@@ -30,9 +50,17 @@ function ExploreContent() {
     { id: 'all', label: 'All Categories' },
     { id: 'Mountains & Valleys', label: 'Mountains & Valleys' },
     { id: 'Trekking & Adventure', label: 'Trekking & Adventure' },
-    { id: 'Coastal & Beaches', label: 'Coastal & Beaches' },
+    { id: 'Coastal', label: 'Coastal & Beaches' },
     { id: 'Cultural & Heritage', label: 'Cultural & Heritage' },
     { id: 'Desert & Culture', label: 'Desert & Culture' }
+  ];
+
+  const seasons = [
+    { id: 'all', label: 'Any Season' },
+    { id: 'summer', label: 'Summer (May - Sep)' },
+    { id: 'autumn', label: 'Autumn (Oct - Nov)' },
+    { id: 'spring', label: 'Spring (Mar - Apr)' },
+    { id: 'winter', label: 'Winter (Dec - Feb)' },
   ];
 
   const filteredAndSortedDestinations = useMemo(() => {
@@ -56,7 +84,11 @@ function ExploreContent() {
         selectedCategory === 'all' ||
         dest.category.toLowerCase().includes(selectedCategory.toLowerCase());
 
-      return matchesSearch && matchesRegion && matchesCategory;
+      // Unknown season values fall back to no season filtering.
+      const pattern = seasonPatterns[selectedSeason];
+      const matchesSeason = !pattern || pattern.test(dest.bestSeason || '');
+
+      return matchesSearch && matchesRegion && matchesCategory && matchesSeason;
     });
 
     // Sort logic (Authentic criteria)
@@ -72,14 +104,16 @@ function ExploreContent() {
     }
 
     return result;
-  }, [searchQuery, selectedRegion, selectedCategory, sortBy]);
+  }, [searchQuery, selectedRegion, selectedCategory, selectedSeason, sortBy]);
 
-  const hasActiveFilters = searchQuery !== '' || selectedRegion !== 'all' || selectedCategory !== 'all';
+  const hasActiveFilters =
+    searchQuery !== '' || selectedRegion !== 'all' || selectedCategory !== 'all' || selectedSeason !== 'all';
 
   const clearAllFilters = () => {
     setSearchQuery('');
     setSelectedRegion('all');
     setSelectedCategory('all');
+    setSelectedSeason('all');
     setSortBy('featured');
   };
 
@@ -148,6 +182,21 @@ function ExploreContent() {
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.label}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Season Filter */}
+            <div className="filter-item">
+              <label htmlFor="season-select" className="filter-label">Travel Season</label>
+              <select
+                id="season-select"
+                className="filter-select"
+                value={selectedSeason}
+                onChange={(e) => setSelectedSeason(e.target.value)}
+              >
+                {seasons.map((s) => (
+                  <option key={s.id} value={s.id}>{s.label}</option>
                 ))}
               </select>
             </div>

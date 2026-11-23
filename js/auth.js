@@ -9,18 +9,13 @@ import { getSupabase, isSupabaseConfigured } from './supabase.js';
 const AUTH_STORAGE_KEY = 'safarnama_users_v1';
 const SESSION_KEY = 'safarnama_session_v1';
 
-// Built-in Admin Seed for offline / administrative testing
-const DEFAULT_ADMIN = {
-  id: 'user-admin-01',
-  fullName: 'SafarNama Admin',
-  email: 'admin@safarnama.pk',
-  phone: '+92 300 0000001',
-  city: 'Islamabad',
-  role: 'admin',
-  avatar: 'https://ui-avatars.com/api/?name=Admin&background=10b981&color=fff&size=128',
-  passwordPlain: 'Admin@1234',
-  createdAt: '2026-01-01T00:00:00Z'
-};
+/**
+ * SECURITY: no admin credentials are shipped in this client-side code.
+ * Admin roles must be granted by the trusted server-side auth provider
+ * (Supabase) — never by a password embedded in a static bundle. The legacy
+ * "Admin Console" footer toggle remains as a UI demo only; it does not
+ * authenticate an administrator or grant real privileges.
+ */
 
 export function evaluatePasswordStrength(password) {
   const pw = password || '';
@@ -204,22 +199,8 @@ class AuthManager {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    // Admin bypass option for development / administration
-    if (cleanEmail === DEFAULT_ADMIN.email.toLowerCase() && password === DEFAULT_ADMIN.passwordPlain) {
-      const adminUser = {
-        id: DEFAULT_ADMIN.id,
-        fullName: DEFAULT_ADMIN.fullName,
-        email: DEFAULT_ADMIN.email,
-        phone: DEFAULT_ADMIN.phone,
-        city: DEFAULT_ADMIN.city,
-        role: 'admin',
-        avatar: DEFAULT_ADMIN.avatar,
-        emailConfirmed: true
-      };
-      this._saveSession(adminUser);
-      this._notifySubscribers('SIGNED_IN', adminUser);
-      return { success: true, user: adminUser };
-    }
+    // Admin sign-in is handled exclusively by the server-side auth provider.
+    // No client-side bypass or hardcoded password exists in this build.
 
     const supabase = getSupabase();
     if (!supabase || !isSupabaseConfigured()) {

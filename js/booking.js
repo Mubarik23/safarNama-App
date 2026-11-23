@@ -1,6 +1,7 @@
 /**
  * SafarNama PK - Multi-Step PKR Booking & Digital E-Ticket Engine
- * Supports local Pakistani gateways (JazzCash, Easypaisa, Raast, Cards) with instant QR voucher generation
+ * DEMO ONLY: simulates local Pakistani gateway UIs (JazzCash, Easypaisa, Raast,
+ * Cards) and generates sample QR vouchers. No real payment is ever processed.
  */
 
 import { state } from './state.js';
@@ -379,7 +380,7 @@ class BookingManager {
 
         <div class="booking-modal-actions">
           <button type="button" class="btn btn-secondary" onclick="window.bookingEngine.setStep(1)"><i class="fa-solid fa-arrow-left"></i> Back</button>
-          <button type="button" class="btn btn-emerald" onclick="window.bookingEngine.setStep(3)">Proceed to Secure Payment <i class="fa-solid fa-lock"></i></button>
+          <button type="button" class="btn btn-emerald" onclick="window.bookingEngine.setStep(3)">Proceed to Demo Checkout <i class="fa-solid fa-lock"></i></button>
         </div>
       `;
     } else if (this.currentStep === 3) {
@@ -392,14 +393,14 @@ class BookingManager {
             <span class="step-pill active">3. PKR Payment</span>
             <span class="step-pill">4. E-Ticket</span>
           </div>
-          <h3><i class="fa-solid fa-credit-card text-emerald"></i> Instant Payment in PKR</h3>
-          <p class="text-muted">Select your preferred Pakistani domestic payment gateway.</p>
+          <h3><i class="fa-solid fa-credit-card text-emerald"></i> Demo Checkout — No Real Payment</h3>
+          <p class="text-muted">This static demo is not connected to any payment gateway. No money is charged or transferred.</p>
         </div>
 
         <div class="payable-callout">
           <div class="payable-label">Total Amount Due in PKR</div>
           <div class="payable-value">${state.formatPrice(data.finalAmountPKR)}</div>
-          <div class="payable-sub">Zero transaction surcharge • 100% Secure Domestic Escrow</div>
+          <div class="payable-sub">Demo amount only — nothing is charged or escrowed</div>
         </div>
 
         <div class="payment-tabs" id="payment-tabs">
@@ -426,7 +427,7 @@ class BookingManager {
           <form id="payment-form" onsubmit="event.preventDefault(); window.bookingEngine.handlePaymentSubmit();">
             <div id="jazzcash-fields" class="pay-fields">
               <div class="alert-info-box">
-                <i class="fa-solid fa-mobile-screen"></i> An approval prompt will be sent to your JazzCash Mobile Number.
+                <i class="fa-solid fa-mobile-screen"></i> Demo only: no JazzCash approval prompt is actually sent.
               </div>
               <div class="form-group">
                 <label>JazzCash Registered Mobile Number</label>
@@ -444,7 +445,7 @@ class BookingManager {
             <div class="booking-modal-actions">
               <button type="button" class="btn btn-secondary" onclick="window.bookingEngine.setStep(2)"><i class="fa-solid fa-arrow-left"></i> Back</button>
               <button type="submit" id="btn-pay-now" class="btn btn-emerald btn-lg">
-                <i class="fa-solid fa-shield-check"></i> Authorize & Pay ${state.formatPrice(data.finalAmountPKR)}
+                <i class="fa-solid fa-shield-check"></i> Simulate Demo Payment — ${state.formatPrice(data.finalAmountPKR)}
               </button>
             </div>
           </form>
@@ -458,8 +459,8 @@ class BookingManager {
         <div class="booking-confirmation-wrapper">
           <div class="conf-hero">
             <div class="conf-icon"><i class="fa-solid fa-circle-check"></i></div>
-            <h2>Mubarak! Your Trip is Confirmed! 🇵🇰</h2>
-            <p class="text-muted">Digital E-Ticket and scannable boarding pass has been issued for your Pakistan adventure.</p>
+            <h2>Demo Booking Created 🇵🇰</h2>
+            <p class="text-muted">A sample e-ticket was generated locally for this static demo. No payment was processed and this pass is not valid for travel.</p>
           </div>
 
           <!-- Printable Digital E-Ticket Card -->
@@ -472,7 +473,7 @@ class BookingManager {
                   <div class="sub">Official Domestic Travel Manifest</div>
                 </div>
               </div>
-              <div class="e-ticket-badge">STATUS: CONFIRMED</div>
+              <div class="e-ticket-badge">STATUS: DEMO / UNPAID</div>
             </div>
 
             <div class="e-ticket-body">
@@ -509,10 +510,10 @@ class BookingManager {
                   </div>
                   <div class="e-ticket-item">
                     <span class="label">PAYMENT METHOD</span>
-                    <span class="val">${booking.paymentMethod} (Ref: ${booking.paymentRef})</span>
+                    <span class="val">${booking.paymentMethod} (demo ref: ${booking.paymentRef})</span>
                   </div>
                   <div class="e-ticket-item">
-                    <span class="label">TOTAL PAID</span>
+                    <span class="label">DEMO TOTAL (NOT PAID)</span>
                     <span class="val text-emerald text-bold">${state.formatPrice(booking.finalAmountPKR)}</span>
                   </div>
                 </div>
@@ -530,13 +531,13 @@ class BookingManager {
                 <div class="qr-box">
                   <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(booking.qrCodeData)}&color=059669" alt="Boarding QR Pass" />
                 </div>
-                <div class="qr-caption">Scan for Quick Mountain Checkpoint Entry</div>
+                <div class="qr-caption">Sample QR (demo only — not valid for entry)</div>
               </div>
             </div>
 
             <div class="e-ticket-footer">
               <span><i class="fa-solid fa-headset"></i> 24/7 Mountain Helpline: <strong>+92 (051) 111-SAFAR (72327)</strong></span>
-              <span><i class="fa-solid fa-shield"></i> Government of Pakistan Tourism Registered</span>
+              <span><i class="fa-solid fa-circle-info"></i> Static demo sample — not a real travel document</span>
             </div>
           </div>
 
@@ -647,7 +648,7 @@ class BookingManager {
     if (method === 'jazzcash') {
       fieldsHtml = `
         <div class="alert-info-box">
-          <i class="fa-solid fa-mobile-screen"></i> An approval MPIN prompt will be sent to your JazzCash Mobile Account.
+          <i class="fa-solid fa-mobile-screen"></i> Demo only: no JazzCash MPIN prompt is actually sent.
         </div>
         <div class="form-group">
           <label>JazzCash Mobile Number</label>
@@ -664,7 +665,7 @@ class BookingManager {
     } else if (method === 'easypaisa') {
       fieldsHtml = `
         <div class="alert-info-box">
-          <i class="fa-solid fa-wallet"></i> Instant OTP verification on your Telenor / All-network Easypaisa App.
+          <i class="fa-solid fa-wallet"></i> Demo only: no Easypaisa OTP is actually sent.
         </div>
         <div class="form-group">
           <label>Easypaisa Account Number</label>
@@ -681,7 +682,7 @@ class BookingManager {
     } else if (method === 'raast') {
       fieldsHtml = `
         <div class="alert-info-box">
-          <i class="fa-solid fa-bolt"></i> State Bank of Pakistan RAAST Instant Payment Service (0% fee).
+          <i class="fa-solid fa-bolt"></i> Demo RAAST field only — no instant payment is made.
         </div>
         <div class="form-group">
           <label>Enter Your RAAST ID (Mobile / IBAN)</label>
@@ -691,7 +692,7 @@ class BookingManager {
     } else if (method === 'card') {
       fieldsHtml = `
         <div class="alert-info-box">
-          <i class="fa-solid fa-lock"></i> 3D Secure 2.0 Protected (Supports 1Link, PayPak, Visa, MasterCard).
+          <i class="fa-solid fa-lock"></i> Demo card form only — do not enter real card details; nothing is sent or charged.
         </div>
         <div class="form-group">
           <label>Cardholder Name</label>
@@ -720,7 +721,7 @@ class BookingManager {
         <div class="booking-modal-actions">
           <button type="button" class="btn btn-secondary" onclick="window.bookingEngine.setStep(2)"><i class="fa-solid fa-arrow-left"></i> Back</button>
           <button type="submit" id="btn-pay-now" class="btn btn-emerald btn-lg">
-            <i class="fa-solid fa-shield-check"></i> Authorize & Pay ${state.formatPrice(this.currentBookingData.finalAmountPKR)}
+            <i class="fa-solid fa-shield-check"></i> Simulate Demo Payment — ${state.formatPrice(this.currentBookingData.finalAmountPKR)}
           </button>
         </div>
       </form>
@@ -731,10 +732,10 @@ class BookingManager {
     const payBtn = document.getElementById('btn-pay-now');
     if (payBtn) {
       payBtn.disabled = true;
-      payBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing PKR Payment with ${method}...`;
+      payBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Simulating demo checkout with ${method}...`;
     }
 
-    // Realistic brief simulated authorization delay
+    // Brief simulated delay for demo UX only — no payment gateway is contacted.
     setTimeout(() => {
       this.processPayment({ method: method.toUpperCase(), verified: true });
     }, 1000);

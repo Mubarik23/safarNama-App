@@ -44,10 +44,10 @@ export default function PrivacyPolicyPage() {
             <p>We collect only the information necessary to provide reliable travel discovery and planning services:</p>
             <ul style={{ paddingLeft: '20px', marginTop: '8px' }}>
               <li style={{ marginBottom: '8px' }}>
-                <strong>Account Credentials:</strong> If you register or authenticate via our secure Supabase authentication provider, we store your email address and encrypted authentication tokens.
+                <strong>Account Credentials:</strong> Authentication is optional and only available when a Supabase project is configured. In this deployment, no account data is collected by the app.
               </li>
               <li style={{ marginBottom: '8px' }}>
-                <strong>Travel Preferences &amp; Saved Places:</strong> Destinations, resorts, and itineraries that you bookmark are stored locally in your browser storage (localStorage) or associated securely with your authenticated profile.
+                <strong>Travel Preferences &amp; Saved Places:</strong> Destinations, resorts, and itineraries that you bookmark are stored locally in your browser storage (localStorage). They are not synced to a server in this deployment.
               </li>
               <li style={{ marginBottom: '8px' }}>
                 <strong>Technical &amp; Log Data:</strong> Standard server logs, IP addresses, browser types, referring pages, and device specifications collected for site stability, fraud prevention, and performance telemetry.
@@ -61,9 +61,9 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>Your information is used strictly for the following purposes:</p>
             <ul style={{ paddingLeft: '20px', marginTop: '8px' }}>
-              <li style={{ marginBottom: '8px' }}>Delivering real-time transit alerts and northern pass advisories (KKH, Babusar Pass, Jaglot-Skardu).</li>
+              <li style={{ marginBottom: '8px' }}>Displaying curated reference advisories for northern passes (KKH, Babusar Pass, Jaglot-Skardu). These are not live alerts.</li>
               <li style={{ marginBottom: '8px' }}>Maintaining your saved destinations list and custom travel itineraries across sessions.</li>
-              <li style={{ marginBottom: '8px' }}>Responding to customer inquiries, support tickets, and verification requests.</li>
+              <li style={{ marginBottom: '8px' }}>Saving inquiry and booking requests locally in your browser as a planning aid. No delivery or payment processing is connected yet.</li>
               <li style={{ marginBottom: '8px' }}>Preventing malicious activity, automated scraping, and unauthorized system access.</li>
             </ul>
           </section>
@@ -89,10 +89,10 @@ export default function PrivacyPolicyPage() {
                 <strong>OpenStreetMap and CARTO:</strong> Map tiles and spatial coordinate rendering for interactive Pakistan geography.
               </li>
               <li style={{ marginBottom: '8px' }}>
-                <strong>Supabase:</strong> Cloud database infrastructure, row-level security, and encrypted authentication services.
+                <strong>Supabase (optional):</strong> Cloud database and authentication infrastructure is supported by the code but is not configured in this deployment.
               </li>
               <li style={{ marginBottom: '8px' }}>
-                <strong>National Highway &amp; Motorway Police (NHMP):</strong> Public domain advisory data for transit conditions.
+                <strong>National Highway &amp; Motorway Police (NHMP):</strong> Publicly published road-safety guidance. Always confirm current conditions with NHMP (130) directly.
               </li>
             </ul>
           </section>

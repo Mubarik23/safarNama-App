@@ -3,7 +3,6 @@
  * Provides access to Supabase database, authentication, and storage
  */
 
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { ENV } from './config.js';
 
 let supabaseClient = null;
@@ -33,28 +32,31 @@ export function initSupabase(customUrl = null, customKey = null) {
   url = url.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
 
   if (!url || !key || url.includes('your-project-id') || key.includes('your-supabase-anon-key-here')) {
-    console.warn(
-      '[SafarNama Supabase] Supabase credentials not set or still default placeholders in .env.local.\n' +
-      'To connect, add your SUPABASE_URL and SUPABASE_ANON_KEY to .env.local.'
-    );
+    return null;
+  }
+
+  // Guard the optional CDN SDK: when it is unavailable (offline, blocked CDN,
+  // or a build that omits it) we simply stay in local mode rather than throwing.
+  if (typeof window === 'undefined' || !window.supabase?.createClient) {
+    console.info('[SafarNama Supabase] SDK global window.supabase is unavailable; using local mode.');
     return null;
   }
 
   try {
-    supabaseClient = createClient(url, key, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    });
-
-    console.info('[SafarNama Supabase] Client initialized successfully with URL:', url);
-    return supabaseClient;
+    if (typeof window !== 'undefined' && window.supabase?.createClient) {
+      supabaseClient = window.supabase.createClient(url, key, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+      return supabaseClient;
+    }
   } catch (err) {
     console.error('[SafarNama Supabase] Initialization error:', err);
-    return null;
   }
+  return null;
 }
 
 /**
@@ -75,26 +77,27 @@ export async function checkSupabaseConnection() {
   if (!isSupabaseConfigured()) {
     return {
       success: false,
-      message: 'Supabase is not configured yet. Please enter your SUPABASE_URL and SUPABASE_ANON_KEY in .env.local.'
+      message: 'Supabase is not configured yet. Operating in local mode.'
     };
   }
 
   const client = getSupabase();
   if (!client) {
+    const sdkMissing = typeof window === 'undefined' || !window.supabase?.createClient;
     return {
       success: false,
-      message: 'Failed to initialize Supabase client. Check your URL and Key syntax.'
+      message: sdkMissing
+        ? 'Supabase SDK is not loaded in this browser. Running in local mode.'
+        : 'Failed to initialize Supabase client. Check your URL and Key syntax.'
     };
   }
 
   try {
-    // Attempt a lightweight ping by checking auth session or querying system health
     const { data, error } = await client.auth.getSession();
-
     if (error) {
       return {
         success: false,
-        message: `Supabase responded with an error: ${error.message}`,
+        message: `Supabase error: ${error.message}`,
         details: error
       };
     }
@@ -104,7 +107,7 @@ export async function checkSupabaseConnection() {
       projectUrl: ENV.SUPABASE_URL,
       message: 'Successfully connected to your Supabase project! 🚀',
       authReady: true,
-      currentSession: data?.session ? 'Active' : 'No active session (ready for sign-up/login)'
+      currentSession: data?.session ? 'Active' : 'No active session'
     };
   } catch (err) {
     return {

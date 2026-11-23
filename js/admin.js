@@ -76,7 +76,7 @@ class AdminDashboard {
         <div class="kpi-card">
           <div class="kpi-icon bg-emerald-glow"><i class="fa-solid fa-money-bill-trend-up text-emerald"></i></div>
           <div class="kpi-data">
-            <div class="kpi-label">Gross Domestic Revenue</div>
+            <div class="kpi-label">Demo Booking Value (no payments)</div>
             <div class="kpi-val">${state.formatPrice(totalRevenuePKR)}</div>
             <div class="kpi-badge positive"><i class="fa-solid fa-arrow-trend-up"></i> +28.4% vs last month</div>
           </div>
@@ -87,7 +87,7 @@ class AdminDashboard {
           <div class="kpi-data">
             <div class="kpi-label">Total Domestic Bookings</div>
             <div class="kpi-val">${totalBookings} Completed</div>
-            <div class="kpi-badge positive"><i class="fa-solid fa-circle-check"></i> 100% Escrow Verified</div>
+            <div class="kpi-badge positive"><i class="fa-solid fa-circle-info"></i> Demo records only</div>
           </div>
         </div>
 

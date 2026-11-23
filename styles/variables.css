@@ -1,149 +1,253 @@
 /* ==========================================================================
-   SafarNama PK - Pakistan Tourism Design System Tokens
-   Clean, modern, accessible design inspired by Google Maps and Airbnb,
-   specifically tailored for Pakistan domestic tourism discovery.
+   SafarNama PK - Design System Tokens
+   Direction: Editorial / Expedition Gazette & Field Registry
+   Light: Warm Bone Linen (#F6F4EE) + Deep Ink (#191816) + Alpine Pine (#1B4332)
+   Dark:  Warm Charcoal (#141311) + Warm Bone (#EDE8DC) + Luminous Pine (#2D6A4F)
+   Typography: Fraunces (Editorial Serif) + Plus Jakarta Sans (Clean Body)
    ========================================================================== */
 
-:root {
-  /* Core Color Palette (Default Light Theme) */
-  --bg-page: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #ffffff;
-  --bg-surface-hover: #f1f5f9;
-  --bg-subtle: #f1f5f9;
-  --bg-input: #ffffff;
+:root,
+[data-theme="light"] {
+  /* Canvas & Surface Layers (Light Warm Raw Paper) */
+  --bg-page: #F6F4EE;
+  --bg-space: #F6F4EE;
+  --bg-space-darker: #EFECE3;
+  --bg-space-elevated: #EDE8DC;
+  --bg-space-card: #FFFFFF;
+  --bg-space-card-hover: #FCFBF9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #EDE8DC;
+  --bg-surface-hover: #E7E1D3;
+  --bg-subtle: #EFECE3;
+  --bg-input: #FFFFFF;
 
-  /* Primary Brand: Deep Travel Teal / Pakistan Green */
-  --pk-primary: #0d766e;
-  --pk-primary-hover: #0f5132;
-  --pk-primary-light: #14b8a6;
-  --pk-primary-subtle: #f0fdf4;
-  --pk-primary-border: #bbf7d0;
+  /* Primary Brand: Alpine Pine */
+  --pk-primary: #1B4332;
+  --pk-primary-hover: #143527;
+  --pk-primary-light: #255842;
+  --pk-primary-subtle: #E8EFEA;
+  --pk-primary-border: #C8D8CF;
 
-  /* Secondary Accent: Sky Blue */
-  --pk-accent: #0284c7;
-  --pk-accent-hover: #0369a1;
-  --pk-accent-light: #38bdf8;
-  --pk-accent-subtle: #f0f9ff;
-  --pk-accent-border: #bae6fd;
+  --pk-accent: #1B4332;
+  --pk-accent-hover: #143527;
+  --pk-accent-light: #255842;
+  --pk-accent-subtle: #E8EFEA;
+  --pk-accent-border: #C8D8CF;
 
-  /* Status Colors */
-  --pk-success: #16a34a;
-  --pk-success-bg: #dcfce7;
-  --pk-warning: #d97706;
-  --pk-warning-bg: #fef3c7;
-  --pk-danger: #dc2626;
-  --pk-danger-bg: #fee2e2;
-  --pk-info: #0284c7;
-  --pk-info-bg: #e0f2fe;
+  --pk-emerald: #1B4332;
+  --pk-emerald-light: #255842;
+  --pk-emerald-dark: #143527;
+  --pk-emerald-glow: none;
+  --pk-emerald-tint: #E8EFEA;
 
-  /* Typography & Neutrals (High Contrast, Highly Readable) */
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-light: #94a3b8;
-  --text-inverse: #ffffff;
+  --pk-cyan: #1B4332;
+  --pk-cyan-light: #255842;
+  --pk-cyan-dark: #143527;
+  --pk-cyan-glow: none;
+  --pk-sky: #1B4332;
+  --pk-sky-light: #255842;
+  --pk-sky-subtle: #E8EFEA;
+  --pk-sky-border: #C8D8CF;
 
-  /* Borders & Dividers */
-  --border-subtle: #e2e8f0;
-  --border-medium: #cbd5e1;
-  --border-focus: #0d766e;
-  --border-radius-xs: 4px;
-  --border-radius-sm: 6px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 10px;
-  --border-radius-xl: 12px;
-  --border-radius-full: 6px; /* Explicitly prevent pill-shaped buttons and badges */
+  --pk-gold: #8C6D37;
+  --pk-gold-light: #8C6D37;
+  --pk-gold-glow: none;
+  --pk-gold-tint: #F3EFE6;
 
-  /* Shadows (Minimal, Subtle) */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.1);
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-card-hover: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+  --pk-ruby: #8C3B2D;
+  --pk-ruby-glow: none;
+  --pk-ruby-tint: #F8ECE9;
+
+  --pk-purple: #1B4332;
+  --pk-purple-tint: #E8EFEA;
+
+  /* Status */
+  --pk-success: #1B4332;
+  --pk-success-bg: #E8EFEA;
+  --pk-success-light: #255842;
+  --pk-warning: #8C6D37;
+  --pk-warning-bg: #F5EFE4;
+  --pk-danger: #8C3B2D;
+  --pk-danger-bg: #F8ECE9;
+  --pk-info: #1B4332;
+  --pk-info-bg: #E8EFEA;
 
   /* Typography */
-  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body:    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono:    'JetBrains Mono', monospace;
+  --text-primary: #191816;
+  --text-secondary: #4A463F;
+  --text-muted: #6E695E;
+  --text-light: #8A857A;
+  --text-white: #FFFFFF;
+  --text-inverse: #F6F4EE;
+  --text-gold: #8C6D37;
 
-  /* Transitions */
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.25s ease;
-  --transition-slow: 0.4s ease;
+  /* Borders */
+  --border-subtle: #DCD6C8;
+  --border-medium: #C6BFB1;
+  --border-strong: #191816;
+  --border-focus: #1B4332;
+  --border-color: #DCD6C8;
 
-  /* Layout */
-  --container-max: 1280px;
-  --header-height: 72px;
-  --mobile-nav-height: 64px;
+  /* Glass (flattened) */
+  --glass-bg: #FFFFFF;
+  --glass-bg-hover: #FCFBF9;
+  --glass-bg-active: #F6F4EE;
+  --glass-bg-subtle: #F6F4EE;
+  --glass-bg-solid: #FFFFFF;
+  --glass-input: #FFFFFF;
+  --glass-border: #DCD6C8;
+  --glass-border-light: #DCD6C8;
+  --glass-border-gold: #C6BFB1;
+  --glass-border-focus: #1B4332;
+  --glass-inset: none;
+  --glass-inset-card: none;
 
-  /* Backward Compatibility Variables for Existing Classes */
-  --bg-space: var(--bg-page);
-  --bg-space-elevated: var(--bg-surface);
-  --bg-space-darker: var(--bg-page);
-  --bg-space-card: var(--bg-surface);
-  --bg-space-card-hover: var(--bg-surface-hover);
-  --glass-bg: #ffffff;
-  --glass-bg-hover: #f8fafc;
-  --glass-bg-active: #f1f5f9;
-  --glass-bg-subtle: #f8fafc;
-  --glass-bg-solid: #ffffff;
-  --glass-input: #ffffff;
-  --glass-border: #e2e8f0;
-  --glass-border-light: #cbd5e1;
-  --glass-border-focus: var(--pk-primary);
-  --pk-emerald: var(--pk-primary);
-  --pk-emerald-light: var(--pk-primary-light);
-  --pk-cyan: var(--pk-accent);
-  --pk-gold: var(--pk-warning);
-  --radius-xs: var(--border-radius-xs);
-  --radius-sm: var(--border-radius-sm);
-  --radius-md: var(--border-radius-md);
-  --radius-lg: var(--border-radius-lg);
-  --radius-xl: var(--border-radius-xl);
-  --radius-full: var(--border-radius-full);
+  --backdrop-blur: none;
+  --backdrop-blur-sm: none;
+  --backdrop-blur-lg: none;
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-card: none;
+  --shadow-card-hover: 2px 2px 0px #191816;
+  --shadow-glass: none;
+  --shadow-emerald: none;
+  --shadow-cyan: none;
+  --shadow-gold: none;
+  --shadow-navy: none;
+
+  --font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --transition-fast: 0.12s ease;
+  --transition-normal: 0.16s ease;
+  --transition-slow: 0.22s ease;
+
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-full: 4px;
+  --border-radius-xs: 2px;
+  --border-radius-sm: 2px;
+  --border-radius-md: 4px;
+  --border-radius-lg: 4px;
+  --border-radius-xl: 4px;
+  --border-radius-full: 4px;
+
+  --container-max: 1320px;
+  --header-height: 68px;
+  --mobile-nav-height: 60px;
 }
 
-/* Optional Dark Theme for Toggle Preference */
+/* ==========================================================================
+   Editorial Night / Dark Mode
+   Warm Charcoal Ground with Warm Bone Typographic Contrast
+   ========================================================================== */
 [data-theme="dark"] {
-  --bg-page: #0b1120;
-  --bg-surface: #131c31;
-  --bg-surface-elevated: #1e293b;
-  --bg-surface-hover: #1e293b;
-  --bg-subtle: #1e293b;
-  --bg-input: #1e293b;
+  /* Canvas & Surface Layers (Deep Warm Night Paper) */
+  --bg-page: #141311;
+  --bg-space: #141311;
+  --bg-space-darker: #0E0D0B;
+  --bg-space-elevated: #24221D;
+  --bg-space-card: #1A1916;
+  --bg-space-card-hover: #22201C;
+  --bg-surface: #1A1916;
+  --bg-surface-elevated: #24221D;
+  --bg-surface-hover: #2B2923;
+  --bg-subtle: #1F1D19;
+  --bg-input: #1A1916;
 
-  --pk-primary: #14b8a6;
-  --pk-primary-hover: #2dd4bf;
-  --pk-primary-light: #5eead4;
-  --pk-primary-subtle: rgba(20, 184, 166, 0.15);
-  --pk-primary-border: rgba(20, 184, 166, 0.3);
+  /* Primary Brand: Luminous Alpine Forest Pine */
+  --pk-primary: #2D6A4F;
+  --pk-primary-hover: #388463;
+  --pk-primary-light: #40916C;
+  --pk-primary-subtle: #193326;
+  --pk-primary-border: #2D6A4F;
 
-  --pk-accent: #38bdf8;
-  --pk-accent-hover: #7dd3fc;
-  --pk-accent-light: #bae6fd;
-  --pk-accent-subtle: rgba(56, 189, 248, 0.15);
-  --pk-accent-border: rgba(56, 189, 248, 0.3);
+  --pk-accent: #2D6A4F;
+  --pk-accent-hover: #388463;
+  --pk-accent-light: #40916C;
+  --pk-accent-subtle: #193326;
+  --pk-accent-border: #2D6A4F;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-light: #64748b;
-  --text-inverse: #0f172a;
+  --pk-emerald: #2D6A4F;
+  --pk-emerald-light: #40916C;
+  --pk-emerald-dark: #1B4332;
+  --pk-emerald-glow: none;
+  --pk-emerald-tint: #193326;
 
-  --border-subtle: #1e293b;
-  --border-medium: #334155;
-  --border-focus: #14b8a6;
+  --pk-cyan: #2D6A4F;
+  --pk-cyan-light: #40916C;
+  --pk-cyan-dark: #1B4332;
+  --pk-cyan-glow: none;
+  --pk-sky: #2D6A4F;
+  --pk-sky-light: #40916C;
+  --pk-sky-subtle: #193326;
+  --pk-sky-border: #2D6A4F;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover: 0 12px 24px rgba(0, 0, 0, 0.45);
+  --pk-gold: #C29B4A;
+  --pk-gold-light: #D4AF5E;
+  --pk-gold-glow: none;
+  --pk-gold-tint: #2A2416;
 
-  --glass-bg: #131c31;
-  --glass-bg-hover: #1e293b;
-  --glass-border: #1e293b;
-  --glass-input: #1e293b;
+  --pk-ruby: #B85340;
+  --pk-ruby-glow: none;
+  --pk-ruby-tint: #2C1814;
+
+  --pk-purple: #2D6A4F;
+  --pk-purple-tint: #193326;
+
+  /* Status Colors */
+  --pk-success: #2D6A4F;
+  --pk-success-bg: #193326;
+  --pk-success-light: #40916C;
+  --pk-warning: #C29B4A;
+  --pk-warning-bg: #2A2416;
+  --pk-danger: #B85340;
+  --pk-danger-bg: #2C1814;
+  --pk-info: #2D6A4F;
+  --pk-info-bg: #193326;
+
+  /* Typography (Warm Bone & Linen) */
+  --text-primary: #EDE8DC;
+  --text-secondary: #ABA496;
+  --text-muted: #7E786B;
+  --text-light: #5E584D;
+  --text-white: #FFFFFF;
+  --text-inverse: #141311;
+  --text-gold: #D4AF5E;
+
+  /* Thin Print Borders for Dark Ground */
+  --border-subtle: #2C2923;
+  --border-medium: #3E3A32;
+  --border-strong: #EDE8DC;
+  --border-focus: #2D6A4F;
+  --border-color: #2C2923;
+
+  /* Surfaces & Materials */
+  --glass-bg: #1A1916;
+  --glass-bg-hover: #22201C;
+  --glass-bg-active: #292722;
+  --glass-bg-subtle: #141311;
+  --glass-bg-solid: #1A1916;
+  --glass-input: #1A1916;
+  --glass-border: #2C2923;
+  --glass-border-light: #3E3A32;
+  --glass-border-gold: #3E3A32;
+  --glass-border-focus: #2D6A4F;
+  --glass-inset: none;
+  --glass-inset-card: none;
+
+  --shadow-card-hover: 2px 2px 0px #000000;
+}
+
+/* Backwards-compatible aliases used by older stylesheet rules */
+:root {
+  --slate-950: #020617;
+  --white: #FFFFFF;
 }

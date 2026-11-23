@@ -11,14 +11,14 @@ export default function RoadStatusPage() {
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'open' | 'restricted'
 
   const filteredAlerts = INITIAL_ROAD_ALERTS.filter((a) => {
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.toLowerCase().trim();
     const matchesSearch =
       !q ||
-      a.highway.toLowerCase().includes(q) ||
-      a.section.toLowerCase().includes(q) ||
-      a.advisory.toLowerCase().includes(q);
+      [a.highway, a.section, a.advisory, a.status]
+        .filter(Boolean)
+        .some((field) => field.toLowerCase().includes(q));
 
-    const isSuccess = a.statusLevel === 'success' || a.status.includes('OPEN');
+    const isSuccess = a.statusLevel === 'success' || (a.status || '').includes('OPEN');
     const matchesStatus =
       statusFilter === 'all' ||
       (statusFilter === 'open' && isSuccess) ||
@@ -28,8 +28,14 @@ export default function RoadStatusPage() {
   });
 
   const filteredRoutes = INITIAL_ROUTES.filter((r) => {
-    const q = searchQuery.toLowerCase();
-    return !q || r.name.toLowerCase().includes(q) || r.overview.toLowerCase().includes(q);
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      [r.name, r.highwayCode, r.startPoint, r.endPoint, r.status, r.description]
+        .filter(Boolean)
+        .some((field) => field.toLowerCase().includes(q)) ||
+      (r.highlights || []).some((highlight) => highlight.toLowerCase().includes(q))
+    );
   });
 
   return (
@@ -40,11 +46,14 @@ export default function RoadStatusPage() {
           <div className="road-header-top-row">
             <div>
               <div className="badge-subtle">
-                <i className="fa-solid fa-satellite-dish text-teal"></i> National Highway & Motorway Police (NHMP)
+                <i className="fa-solid fa-satellite-dish text-teal"></i> Route Reference Guide
               </div>
               <h1 className="page-title">Pakistan Highway & Pass Conditions</h1>
               <p className="page-description">
-                Surveillance and clearance status for northern mountain passes and national highways (KKH N-35, Babusar N-15, Jaglot-Skardu S-1, Makran Coastal N-10, Lowari Tunnel N-45).
+                Curated clearance guidance for northern mountain passes and national highways (KKH N-35, Babusar N-15, Jaglot-Skardu S-1, Makran Coastal N-10, Lowari Tunnel N-45).
+              </p>
+              <p className="road-data-disclaimer" role="note">
+                <i className="fa-solid fa-circle-info"></i> These advisories are reference information, not live NHMP telemetry. Conditions change quickly in the mountains — confirm with NHMP (130) or local authorities before departure.
               </p>
             </div>
 
@@ -73,7 +82,7 @@ export default function RoadStatusPage() {
           <div className="kpi-card kpi-success">
             <span className="kpi-label">Open & Operational</span>
             <div className="kpi-value text-emerald">
-              {INITIAL_ROAD_ALERTS.filter((a) => a.statusLevel === 'success' || a.status.includes('OPEN')).length} Highways
+              {INITIAL_ROAD_ALERTS.filter((a) => a.statusLevel === 'success' || (a.status || '').includes('OPEN')).length} Highways
             </div>
             <span className="kpi-sub">Clear for passenger traffic</span>
           </div>
@@ -81,7 +90,7 @@ export default function RoadStatusPage() {
           <div className="kpi-card kpi-warning">
             <span className="kpi-label">Active Advisories</span>
             <div className="kpi-value text-amber">
-              {INITIAL_ROAD_ALERTS.filter((a) => a.statusLevel !== 'success' && !a.status.includes('OPEN')).length} Alerts
+              {INITIAL_ROAD_ALERTS.filter((a) => a.statusLevel !== 'success' && !(a.status || '').includes('OPEN')).length} Alerts
             </div>
             <span className="kpi-sub">Daylight / weather restrictions</span>
           </div>
@@ -110,7 +119,7 @@ export default function RoadStatusPage() {
               className={`road-tab ${activeTab === 'alerts' ? 'active' : ''}`}
               onClick={() => setActiveTab('alerts')}
             >
-              <i className="fa-solid fa-triangle-exclamation"></i> Live Highway Alerts ({INITIAL_ROAD_ALERTS.length})
+              <i className="fa-solid fa-triangle-exclamation"></i> Highway Advisories ({INITIAL_ROAD_ALERTS.length})
             </button>
             <button
               className={`road-tab ${activeTab === 'routes' ? 'active' : ''}`}
@@ -186,14 +195,14 @@ export default function RoadStatusPage() {
                         </div>
                         <div className="spec-item">
                           <i className="fa-regular fa-clock text-muted"></i>
-                          <span><strong>Freshness:</strong> {alert.lastUpdated || 'Verified recently'}</span>
+                          <span><strong>Status:</strong> {alert.lastUpdated || 'Reference advisory'}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="alert-card-footer">
                       <span className="source-label">
-                        <i className="fa-solid fa-shield-check text-emerald"></i> Source: NHMP Surveillance & Patrol Feed
+                        <i className="fa-solid fa-shield-check text-emerald"></i> Source: SafarNama curated reference data — verify with NHMP (130)
                       </span>
                       <Link href={`/map`} className="btn-outline-sm">
                         <i className="fa-solid fa-map-location-dot"></i> View on Map
@@ -225,34 +234,60 @@ export default function RoadStatusPage() {
         {/* TAB 2: Scenic Highway Routes */}
         {activeTab === 'routes' && (
           <div className="routes-cards-grid">
-            {filteredRoutes.map((route) => (
+            {filteredRoutes.length === 0 ? (
+              <div className="empty-results-box">
+                <i className="fa-solid fa-route text-muted"></i>
+                <h3 className="empty-title">No scenic routes found</h3>
+                <p className="empty-desc">No routes match your search query.</p>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => setSearchQuery('')}
+                >
+                  Clear Search
+                </button>
+              </div>
+            ) : (
+            filteredRoutes.map((route) => (
               <div key={route.id} className="yt-card scenic-route-card">
                 <div className="route-header-area">
-                  <span className="route-code-badge">{route.code || 'National Route'}</span>
+                  <span className="route-code-badge">{route.highwayCode || route.type || 'National Route'}</span>
                   <h3 className="route-name">{route.name}</h3>
                   <div className="route-endpoints">
-                    <span>{route.startCity}</span>
+                    <span>{route.startPoint}</span>
                     <i className="fa-solid fa-arrow-right-long text-teal"></i>
-                    <span>{route.endCity}</span>
+                    <span>{route.endPoint}</span>
                   </div>
                 </div>
 
                 <div className="route-body-area">
-                  <p className="route-overview-text">{route.overview}</p>
+                  <p className="route-overview-text">{route.description}</p>
                   <div className="route-stats-strip">
                     <div>
                       <span className="stat-label">Length</span>
-                      <strong>{route.totalDistanceKm} km</strong>
+                      <strong>{route.distanceKm} km</strong>
                     </div>
                     <div>
-                      <span className="stat-label">Travel Time</span>
-                      <strong>{route.estimatedTimeHours} hrs</strong>
+                      <span className="stat-label">Drive Time</span>
+                      <strong>{route.driveTime}</strong>
                     </div>
                     <div>
-                      <span className="stat-label">Passes</span>
-                      <strong>{route.highMountainPass || 'Scenic Valleys'}</strong>
+                      <span className="stat-label">Max Altitude</span>
+                      <strong>{route.altitudeMax || 'Scenic Valleys'}</strong>
                     </div>
                   </div>
+                  {route.status && (
+                    <div className="route-status-note">
+                      <i className="fa-solid fa-circle-info text-teal"></i> {route.status}
+                    </div>
+                  )}
+                  {route.highlights?.length > 0 && (
+                    <div className="route-highlights">
+                      {route.highlights.slice(0, 4).map((highlight) => (
+                        <span key={highlight} className="mini-tag">{highlight}</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="route-footer-area">
@@ -261,7 +296,7 @@ export default function RoadStatusPage() {
                   </Link>
                 </div>
               </div>
-            ))}
+            )))}
           </div>
         )}
       </div>

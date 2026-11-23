@@ -138,12 +138,12 @@ class SafarNamaApp {
       <div class="auth-gate-card">
         <div class="auth-gate-header">
           <div class="auth-gate-brand-logo">
-            <i class="fa-solid fa-mountain-sun"></i>
+            <img src="images/logo.jpg" alt="SafarNama Logo" class="auth-gate-logo-img" onerror="this.style.display='none'" />
           </div>
           <h1 class="auth-gate-title">SafarNama <span class="brand-badge-pk" style="font-size:0.9rem">PK 🇵🇰</span></h1>
           <p class="auth-gate-tagline">Pakistan's Real-Time Domestic Tour & Travel Ecosystem</p>
           <div class="auth-gate-supabase-tag">
-            <i class="fa-solid fa-shield-halved"></i> Secured with Supabase Cloud Auth
+            <i class="fa-solid fa-shield-halved"></i> Supabase Cloud Auth (when configured)
           </div>
         </div>
 
@@ -185,7 +185,7 @@ class SafarNamaApp {
 
           <div class="auth-hint" style="margin-bottom: 1.25rem;">
             <i class="fa-solid fa-circle-info text-gold"></i>
-            <span>Admin Testing: <strong>admin@safarnama.pk</strong> / <strong>Admin@1234</strong></span>
+            <span>Demo mode: no client-side admin password. Admin access requires server-side sign-in.</span>
           </div>
 
           <button class="btn btn-emerald btn-full" id="gate-login-btn" onclick="window.safarnamaApp.submitGateLogin()">
@@ -289,21 +289,38 @@ class SafarNamaApp {
       this.renderAuthGate('verify', result.email || email);
       this.showToast({
         title: 'Email Verification Required',
-        message: 'Please check your inbox and verify your email before entering.',
+        message: result.error || 'Please check your inbox and verify your email before entering.',
         type: 'road'
       });
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Enter SafarNama';
+      }
       return;
     }
 
     if (result.success) {
+      const signedInUser = result.user || authManager.currentUser;
+      if (!signedInUser) {
+        if (errorBox) {
+          errorBox.style.display = 'flex';
+          errorBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Sign-in completed but no user profile was returned. Please try again.';
+        }
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Enter SafarNama';
+        }
+        return;
+      }
       this.unlockAppShell();
       this.renderHeader();
       this.renderRoadsTicker();
       this.navigateTo('home');
-      state.setUser({ ...result.user, isLoggedIn: true });
+    console.log("[SafarNama] app.init() complete: header & home rendered!");
+      state.setUser({ ...signedInUser, isLoggedIn: true });
       this.showToast({
-        title: `Welcome, ${result.user.fullName}! 🇵🇰`,
-        message: result.user.role === 'admin' ? 'Admin Console is unlocked.' : 'You have entered SafarNama PK.',
+        title: `Welcome, ${signedInUser.fullName || signedInUser.email || 'traveler'}! 🇵🇰`,
+        message: signedInUser.role === 'admin' ? 'Admin Console is unlocked.' : 'You have entered SafarNama PK.',
         type: 'booking'
       });
     } else {
@@ -365,20 +382,37 @@ class SafarNamaApp {
       this.renderAuthGate('verify', result.email || email);
       this.showToast({
         title: 'Verification Email Sent! ✉️',
-        message: `Please check ${email} and click the link to confirm your account.`,
+        message: result.message || `Please check ${result.email || email} and click the link to confirm your account before signing in.`,
         type: 'booking'
       });
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Create Account & Send Verification Email';
+      }
       return;
     }
 
     if (result.success) {
+      const registeredUser = result.user || authManager.currentUser;
+      if (!registeredUser) {
+        if (errorBox) {
+          errorBox.style.display = 'flex';
+          errorBox.innerHTML = '<i class="fa-solid fa-circle-info"></i> Account created, but no active session was returned. Please sign in to continue.';
+        }
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Create Account & Send Verification Email';
+        }
+        return;
+      }
       this.unlockAppShell();
       this.renderHeader();
       this.renderRoadsTicker();
       this.navigateTo('home');
-      state.setUser({ ...result.user, isLoggedIn: true });
+    console.log("[SafarNama] app.init() complete: header & home rendered!");
+      state.setUser({ ...registeredUser, isLoggedIn: true });
       this.showToast({
-        title: `Welcome to SafarNama PK, ${result.user.fullName}! 🎉`,
+        title: `Welcome to SafarNama PK, ${registeredUser.fullName || registeredUser.email || 'traveler'}! 🎉`,
         message: 'Your account is ready.',
         type: 'booking'
       });
@@ -426,7 +460,9 @@ class SafarNamaApp {
     const name = authManager.currentUser?.fullName || 'User';
     await authManager.logout();
     state.setUser(null);
-    this.lockAppShell('login');
+    this.renderHeader();
+    this.renderMobileDrawer();
+    this.renderMobileBottomNav();
     this.showToast({
       title: 'Signed Out',
       message: `Goodbye, ${name}! You have been signed out securely.`,
@@ -435,38 +471,58 @@ class SafarNamaApp {
   }
 
   async init() {
-    await loadEnv();
-    // Initialize Supabase backend client
-    initSupabase();
-    // Initialize auth system (restore Supabase session)
-    await authManager.init();
+    console.log("[SafarNama] app.init() starting...");
+    try {
+      await loadEnv();
+    } catch (e) {
+      console.warn('[SafarNama] loadEnv notice:', e);
+    }
+
+    try {
+      initSupabase();
+    } catch (e) {
+      console.warn('[SafarNama] initSupabase notice:', e);
+    }
+
+    try {
+      await authManager.init();
+    } catch (e) {
+      console.warn('[SafarNama] authManager init notice:', e);
+    }
 
     this.bindGlobalEvents();
     this.applyTheme();
 
     // Listen to real-time auth state changes (catches email verification clicks & sign-outs)
-    authManager.onAuthChange((event, user) => {
-      if (event === 'SIGNED_IN' && user) {
-        this.unlockAppShell();
-        this.renderHeader();
-        this.renderRoadsTicker();
-        this.navigateTo('home');
-      } else if (event === 'SIGNED_OUT') {
-        this.lockAppShell('login');
-      }
-    });
-
-    // Check if user is already authenticated & verified
-    if (authManager.isLoggedIn) {
-      this.unlockAppShell();
-      this.renderHeader();
-      this.renderRoadsTicker();
-      this.navigateTo('home');
-    } else {
-      this.lockAppShell('login');
+    try {
+      authManager.onAuthChange((event, user) => {
+        if (event === 'SIGNED_IN' && user) {
+          this.unlockAppShell();
+          this.renderHeader();
+          this.renderRoadsTicker();
+          this.navigateTo('home');
+        } else if (event === 'SIGNED_OUT') {
+          this.renderHeader();
+          this.renderMobileDrawer();
+          this.renderMobileBottomNav();
+        }
+      });
+    } catch (e) {
+      console.warn('[SafarNama] onAuthChange notice:', e);
     }
 
-    adminConsole.init();
+    // Unconditional entry: Allow travelers & guests to explore the domestic platform immediately
+    this.unlockAppShell();
+    this.renderHeader();
+    this.renderRoadsTicker();
+    this.navigateTo('home');
+    console.log("[SafarNama] app.init() complete: header & home rendered!");
+
+    try {
+      adminConsole.init();
+    } catch (e) {
+      console.warn('[SafarNama] adminConsole notice:', e);
+    }
 
     // Re-render components when state updates
     state.subscribe('tours_changed', () => this.refreshCurrentView());
@@ -482,6 +538,8 @@ class SafarNamaApp {
   bindGlobalEvents() {
     // Expose app and engines to window for inline onclick handlers
     window.safarnamaApp = this;
+    // Expose the store for inline legacy handlers (e.g. mark-all-notifications-read).
+    window.state = state;
     window.bookingEngine = bookingEngine;
     window.adminConsole = adminConsole;
     window.safarAI = safarAI;
@@ -520,7 +578,7 @@ class SafarNamaApp {
       metaTheme.name = 'theme-color';
       document.head.appendChild(metaTheme);
     }
-    metaTheme.content = state.theme === 'dark' ? '#042f2e' : '#ffffff';
+    metaTheme.content = state.theme === 'dark' ? '#141311' : '#F6F4EE';
   }
 
   toggleTheme() {
@@ -529,6 +587,7 @@ class SafarNamaApp {
     if (icon) {
       icon.className = newTheme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
     }
+    this.applyTheme();
     if (this.mobileMenuOpen) {
       this.renderMobileDrawer();
     }
@@ -554,8 +613,10 @@ class SafarNamaApp {
     const mainContainer = document.getElementById('app-main-content');
     if (!mainContainer) return;
 
-    if (viewId === 'home' || viewId === 'explore') {
+    if (viewId === 'home') {
       this.renderHomeView();
+    } else if (viewId === 'explore') {
+      this.renderExploreView(params);
     } else if (viewId === 'tours') {
       this.renderToursView();
     } else if (viewId === 'hotels') {
@@ -606,9 +667,10 @@ class SafarNamaApp {
     header.innerHTML = `
       <div class="header-container">
         <!-- Logo & Pakistan Flag Brand -->
-        <div class="header-brand" onclick="window.safarnamaApp.navigateTo('home')">
-          <div class="brand-logo-icon">
-            <i class="fa-solid fa-mountain-sun"></i>
+        <div class="header-brand" onclick="window.safarnamaApp.navigateTo('home')" style="cursor: pointer;">
+          <div class="brand-logo-img-wrap">
+            <img src="images/logo.jpg" alt="SafarNama" class="brand-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+            <div class="brand-logo-icon" style="display:none"><i class="fa-solid fa-mountain-sun"></i></div>
           </div>
           <div class="brand-text">
             <div class="brand-name">SafarNama <span class="brand-badge-pk">PK 🇵🇰</span></div>
@@ -616,7 +678,89 @@ class SafarNamaApp {
           </div>
         </div>
 
-        <!-- Right Side Utility Controls (Clean & Minimal: All Shortcuts & Tools in Sidebar) -->
+        <!-- Desktop Navigation Track (Centered & Symmetrical) -->
+        <nav class="header-nav" aria-label="Main Navigation">
+          <button class="nav-link ${this.currentView === 'home' ? 'active' : ''}" data-view="home" onclick="window.safarnamaApp.navigateTo('home')">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+          </button>
+          
+          <!-- Places Navigation with Interactive Dropdown Options -->
+          <div class="nav-dropdown-wrapper">
+            <button class="nav-link ${this.currentView === 'explore' ? 'active' : ''}" data-view="explore" onclick="window.safarnamaApp.navigateTo('explore')">
+              <i class="fa-solid fa-compass"></i>
+              <span>Places</span>
+              <i class="fa-solid fa-chevron-down nav-dropdown-arrow"></i>
+            </button>
+            <div class="nav-dropdown-menu">
+              <div class="nav-dropdown-header">Explore by Region</div>
+              <a href="javascript:void(0)" class="nav-dropdown-item" onclick="window.safarnamaApp.navigateTo('explore')">
+                <div class="dropdown-item-icon emerald"><i class="fa-solid fa-globe"></i></div>
+                <div class="dropdown-item-text">
+                  <strong>All Destinations</strong>
+                  <small>Browse all 50+ valleys &amp; places</small>
+                </div>
+              </a>
+              <a href="javascript:void(0)" class="nav-dropdown-item" onclick="window.safarnamaApp.navigateTo('explore', { region: 'Gilgit-Baltistan' })">
+                <div class="dropdown-item-icon cyan"><i class="fa-solid fa-mountain"></i></div>
+                <div class="dropdown-item-text">
+                  <strong>Gilgit-Baltistan</strong>
+                  <small>Hunza, Skardu, Fairy Meadows, Deosai</small>
+                </div>
+              </a>
+              <a href="javascript:void(0)" class="nav-dropdown-item" onclick="window.safarnamaApp.navigateTo('explore', { region: 'Khyber Pakhtunkhwa' })">
+                <div class="dropdown-item-icon emerald"><i class="fa-solid fa-tree"></i></div>
+                <div class="dropdown-item-text">
+                  <strong>Khyber Pakhtunkhwa</strong>
+                  <small>Swat, Kalam, Kumrat, Malam Jabba</small>
+                </div>
+              </a>
+              <a href="javascript:void(0)" class="nav-dropdown-item" onclick="window.safarnamaApp.navigateTo('explore', { region: 'Azad Jammu & Kashmir' })">
+                <div class="dropdown-item-icon ruby"><i class="fa-solid fa-water"></i></div>
+                <div class="dropdown-item-text">
+                  <strong>Azad Kashmir</strong>
+                  <small>Neelum Valley, Sharda, Arang Kel</small>
+                </div>
+              </a>
+              <a href="javascript:void(0)" class="nav-dropdown-item" onclick="window.safarnamaApp.navigateTo('explore', { region: 'Balochistan' })">
+                <div class="dropdown-item-icon gold"><i class="fa-solid fa-umbrella-beach"></i></div>
+                <div class="dropdown-item-text">
+                  <strong>Balochistan Coast</strong>
+                  <small>Gwadar, Hingol, Ormara Beach</small>
+                </div>
+              </a>
+              <div class="nav-dropdown-divider"></div>
+              <div class="nav-dropdown-footer">
+                <a href="javascript:void(0)" onclick="window.safarnamaApp.openFullscreenMap()">
+                  <i class="fa-solid fa-map-location-dot"></i> Interactive Pakistan Map &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <button class="nav-link ${this.currentView === 'tours' ? 'active' : ''}" data-view="tours" onclick="window.safarnamaApp.navigateTo('tours')">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Tours</span>
+          </button>
+          <button class="nav-link ${this.currentView === 'hotels' ? 'active' : ''}" data-view="hotels" onclick="window.safarnamaApp.navigateTo('hotels')">
+            <i class="fa-solid fa-hotel"></i>
+            <span>Stays</span>
+          </button>
+          <button class="nav-link ${this.currentView === 'transport' ? 'active' : ''}" data-view="transport" onclick="window.safarnamaApp.navigateTo('transport')">
+            <i class="fa-solid fa-truck-monster"></i>
+            <span>4x4 Fleet</span>
+          </button>
+          <button class="nav-link ${this.currentView === 'road-status' ? 'active' : ''}" data-view="road-status" onclick="window.safarnamaApp.navigateTo('road-status')">
+            <i class="fa-solid fa-route"></i>
+            <span>Road Status</span>
+          </button>
+          <button class="nav-link btn-ai-nav ${this.currentView === 'ai-planner' ? 'active' : ''}" data-view="ai-planner" onclick="window.safarnamaApp.navigateTo('ai-planner')">
+            <i class="fa-solid fa-wand-magic-sparkles text-gold"></i>
+            <span>SafarAI</span>
+          </button>
+        </nav>
+
+        <!-- Right Side Utility Controls -->
         <div class="header-actions">
           <!-- Prominent Sidebar Shortcuts Hub Trigger Button -->
           <button class="header-shortcuts-btn" id="header-shortcuts-btn" onclick="window.safarnamaApp.openSidePanel('shortcuts')" title="All Shortcuts & Navigation Hub">
@@ -683,8 +827,8 @@ class SafarNamaApp {
             </div>
           </div>
 
-          <!-- Mobile Hamburger Menu Button -->
-          <button class="action-btn mobile-menu-toggle-btn" id="mobile-menu-toggle-btn" onclick="window.safarnamaApp.openSidePanel('shortcuts')" title="Open Navigation Shortcuts" aria-label="Toggle navigation shortcuts">
+          <!-- Mobile Hamburger Menu Button (toggles mobile drawer) -->
+          <button class="action-btn mobile-menu-toggle-btn" id="mobile-menu-toggle-btn" onclick="window.safarnamaApp.toggleMobileMenu()" title="Open Navigation Menu" aria-label="Toggle navigation menu">
             <i class="fa-solid fa-bars" id="mobile-menu-icon"></i>
           </button>
         </div>
@@ -1116,12 +1260,13 @@ class SafarNamaApp {
     drawer.innerHTML = `
       <div class="drawer-header">
         <div class="header-brand" onclick="window.safarnamaApp.navigateTo('home'); window.safarnamaApp.closeMobileMenu();">
-          <div class="brand-logo-icon">
-            <i class="fa-solid fa-mountain-sun"></i>
+          <div class="brand-logo-img-wrap">
+            <img src="images/logo.jpg" alt="SafarNama" class="brand-logo-img brand-logo-img-sm" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+            <div class="brand-logo-icon" style="display:none"><i class="fa-solid fa-mountain-sun"></i></div>
           </div>
           <div class="brand-text">
             <div class="brand-name">SafarNama <span class="brand-badge-pk">PK 🇵🇰</span></div>
-            <div class="brand-tagline">Travel Pakistan Real-Time</div>
+            <div class="brand-tagline">Your Journey, Your Story</div>
           </div>
         </div>
         <button class="drawer-close-btn" onclick="window.safarnamaApp.closeMobileMenu()" aria-label="Close menu">
@@ -1141,9 +1286,19 @@ class SafarNamaApp {
       <!-- Navigation Links -->
       <div class="drawer-nav-list">
         <button class="drawer-nav-item ${this.currentView === 'home' ? 'active' : ''}" data-view="home" onclick="window.safarnamaApp.navigateTo('home')">
-          <i class="fa-solid fa-compass"></i>
-          <span>Explore Pakistan</span>
+          <i class="fa-solid fa-house"></i>
+          <span>Home</span>
         </button>
+        <button class="drawer-nav-item ${this.currentView === 'explore' ? 'active' : ''}" data-view="explore" onclick="window.safarnamaApp.navigateTo('explore')">
+          <i class="fa-solid fa-compass"></i>
+          <span>Places to Book</span>
+        </button>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 8px 36px;">
+          <span class="category-pill-btn" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 9999px; cursor: pointer;" onclick="window.safarnamaApp.navigateTo('explore', { region: 'Gilgit-Baltistan' })">Gilgit-Baltistan</span>
+          <span class="category-pill-btn" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 9999px; cursor: pointer;" onclick="window.safarnamaApp.navigateTo('explore', { region: 'Khyber Pakhtunkhwa' })">KPK</span>
+          <span class="category-pill-btn" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 9999px; cursor: pointer;" onclick="window.safarnamaApp.navigateTo('explore', { region: 'Azad Jammu & Kashmir' })">Kashmir</span>
+          <span class="category-pill-btn" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 9999px; cursor: pointer;" onclick="window.safarnamaApp.navigateTo('explore', { region: 'Balochistan' })">Balochistan</span>
+        </div>
         <button class="drawer-nav-item ${this.currentView === 'tours' ? 'active' : ''}" data-view="tours" onclick="window.safarnamaApp.navigateTo('tours')">
           <i class="fa-solid fa-map-location-dot"></i>
           <span>Guided Tours</span>
@@ -1219,9 +1374,13 @@ class SafarNamaApp {
     if (!bottomNav) return;
 
     bottomNav.innerHTML = `
-      <button class="bottom-nav-item ${this.currentView === 'home' || this.currentView === 'explore' ? 'active' : ''}" data-view="home" onclick="window.safarnamaApp.navigateTo('home')">
+      <button class="bottom-nav-item ${this.currentView === 'home' ? 'active' : ''}" data-view="home" onclick="window.safarnamaApp.navigateTo('home')">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </button>
+      <button class="bottom-nav-item ${this.currentView === 'explore' ? 'active' : ''}" data-view="explore" onclick="window.safarnamaApp.navigateTo('explore')">
         <i class="fa-solid fa-compass"></i>
-        <span>Explore</span>
+        <span>Places</span>
       </button>
       <button class="bottom-nav-item ${this.currentView === 'tours' ? 'active' : ''}" data-view="tours" onclick="window.safarnamaApp.navigateTo('tours')">
         <i class="fa-solid fa-map-location-dot"></i>
@@ -1277,6 +1436,11 @@ class SafarNamaApp {
     }
   }
 
+  markAllNotificationsRead() {
+    state.markAllNotificationsRead();
+    this.updateNotificationBadge();
+  }
+
   toggleNotifications() {
     const drawer = document.getElementById('notif-dropdown');
     if (!drawer) return;
@@ -1286,7 +1450,7 @@ class SafarNamaApp {
       drawer.innerHTML = `
         <div class="notif-header">
           <strong>Real-Time Travel Alerts</strong>
-          <button class="btn-link-sm" onclick="state.markAllNotificationsRead(); window.safarnamaApp.toggleNotifications();">Mark read</button>
+          <button class="btn-link-sm" onclick="window.safarnamaApp.markAllNotificationsRead(); window.safarnamaApp.toggleNotifications();">Mark read</button>
         </div>
         <div class="notif-list">
           ${state.notifications.map(n => `
@@ -1327,8 +1491,9 @@ class SafarNamaApp {
         <button class="modal-close-btn" onclick="window.safarnamaApp.closeGenericModal()"><i class="fa-solid fa-xmark"></i></button>
 
         <div class="auth-modal-header">
-          <div class="brand-logo-icon" style="width:52px;height:52px;font-size:1.4rem">
-            <i class="fa-solid fa-mountain-sun"></i>
+          <div class="brand-logo-img-wrap" style="margin-bottom:0.5rem">
+            <img src="images/logo.jpg" alt="SafarNama" class="brand-logo-img brand-logo-img-auth" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+            <div class="brand-logo-icon" style="display:none;width:52px;height:52px;font-size:1.4rem"><i class="fa-solid fa-mountain-sun"></i></div>
           </div>
           <h2 style="margin:0.5rem 0 0.2rem">SafarNama PK</h2>
           <p class="text-muted" style="font-size:0.85rem;margin:0">Pakistan's Travel Ecosystem</p>
@@ -1355,7 +1520,7 @@ class SafarNamaApp {
           <div id="login-error" class="auth-feedback" style="display:none"></div>
           <div class="auth-hint">
             <i class="fa-solid fa-circle-info text-gold"></i>
-            <span>Admin: <strong>admin@safarnama.pk</strong> / <strong>Admin@1234</strong></span>
+            <span>Demo mode: no client-side admin password. Admin access requires server-side sign-in.</span>
           </div>
           <button class="btn btn-emerald btn-full" id="login-submit-btn" onclick="window.safarnamaApp.submitLogin()">
             <i class="fa-solid fa-right-to-bracket"></i> Sign In
@@ -1460,17 +1625,36 @@ class SafarNamaApp {
 
     const result = await authManager.login(email, password);
 
+    if (result.needsVerification) {
+      if (errorBox) {
+        errorBox.style.display = 'flex';
+        errorBox.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${result.error || 'Please verify your email before signing in.'}`;
+      }
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In'; }
+      return;
+    }
+
     if (result.success) {
+      const signedInUser = result.user || authManager.currentUser;
+      if (!signedInUser) {
+        if (errorBox) {
+          errorBox.style.display = 'flex';
+          errorBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Sign-in completed but no user profile was returned. Please try again.';
+        }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In'; }
+        return;
+      }
       this.closeGenericModal();
       this.renderHeader();
       // Sync state.user with auth session for legacy compatibility
-      state.setUser({ ...result.user, isLoggedIn: true });
+      state.setUser({ ...signedInUser, isLoggedIn: true });
+      const displayName = (signedInUser.fullName || signedInUser.email || 'traveler').split(' ')[0];
       this.showToast({
-        title: `Welcome back, ${result.user.fullName.split(' ')[0]}! 🇵🇰`,
-        message: result.user.role === 'admin' ? 'Admin Console is now unlocked.' : 'You are signed in as a traveler.',
+        title: `Welcome back, ${displayName}! 🇵🇰`,
+        message: signedInUser.role === 'admin' ? 'Admin Console is now unlocked.' : 'You are signed in as a traveler.',
         type: 'booking'
       });
-      if (result.user.role === 'admin') {
+      if (signedInUser.role === 'admin') {
         this.navigateTo('admin');
       }
     } else {
@@ -1516,12 +1700,31 @@ class SafarNamaApp {
 
     const result = await authManager.register(fullName, email, password, phone, city);
 
+    if (result.needsVerification) {
+      if (errorBox) {
+        errorBox.style.display = 'flex';
+        errorBox.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${result.message || `Account created. Please verify ${result.email || email} via the link sent to your inbox before signing in.`}`;
+      }
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account'; }
+      return;
+    }
+
     if (result.success) {
+      const registeredUser = result.user || authManager.currentUser;
+      if (!registeredUser) {
+        if (errorBox) {
+          errorBox.style.display = 'flex';
+          errorBox.innerHTML = '<i class="fa-solid fa-circle-info"></i> Account created, but no active session was returned. Please sign in to continue.';
+        }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account'; }
+        return;
+      }
       this.closeGenericModal();
       this.renderHeader();
-      state.setUser({ ...result.user, isLoggedIn: true });
+      state.setUser({ ...registeredUser, isLoggedIn: true });
+      const displayName = (registeredUser.fullName || registeredUser.email || 'traveler').split(' ')[0];
       this.showToast({
-        title: `Welcome to SafarNama PK, ${result.user.fullName.split(' ')[0]}! 🎉`,
+        title: `Welcome to SafarNama PK, ${displayName}! 🎉`,
         message: 'Your traveler account has been created successfully.',
         type: 'booking'
       });
@@ -1573,26 +1776,26 @@ class SafarNamaApp {
     if (!mainContainer) return;
 
     mainContainer.innerHTML = `
-      <!-- Hero Section with Spatial Glow, Large Typography & Floating Search Glass Card -->
+      <!-- Hero Section with Spatial Glow, Window-Fitting Layout & Floating Search Glass Card -->
       <section class="hero-section">
         <div class="hero-content">
           <div class="hero-pill-badge">
-            <span class="flag">🇵🇰</span> <span>#1 Pakistan Domestic Spatial Travel Platform</span>
+            <span>EXPEDITION REGISTRY &amp; FIELD GUIDE</span>
           </div>
           <h1 class="hero-title">
-            Discover the Majestic Wonders of <span class="text-gradient-emerald">Pakistan</span>
+            Travel across the valleys, passes, and coast of Pakistan
           </h1>
           <p class="hero-subtitle">
-            From the 8,000m Karakoram giants of Hunza & Skardu to the golden turquoise shores of Gwadar and ancient heritage valleys. Real-time domestic bookings in PKR.
+            Verified routes for 50+ northern valleys, mountain stays, and high-altitude 4x4 tracks. Live road clearance on KKH, Babusar, and Lowari.
           </p>
 
-          <!-- Floating Glass Search Card -->
+          <!-- Floating Glass Search Card for Booking Places -->
           <div class="hero-search-card">
             <div class="search-category-tabs">
-              <button class="search-tab ${this.selectedCategoryFilter === 'all' ? 'active' : ''}" data-cat="all" onclick="window.safarnamaApp.setSearchCategory('all', this)"><i class="fa-solid fa-globe"></i> All Trips</button>
-              <button class="search-tab ${this.selectedCategoryFilter === 'tours' ? 'active' : ''}" data-cat="tours" onclick="window.safarnamaApp.setSearchCategory('tours', this)"><i class="fa-solid fa-map-location-dot"></i> Guided Tours</button>
-              <button class="search-tab ${this.selectedCategoryFilter === 'hotels' ? 'active' : ''}" data-cat="hotels" onclick="window.safarnamaApp.setSearchCategory('hotels', this)"><i class="fa-solid fa-hotel"></i> Mountain Stays</button>
-              <button class="search-tab ${this.selectedCategoryFilter === 'transport' ? 'active' : ''}" data-cat="transport" onclick="window.safarnamaApp.setSearchCategory('transport', this)"><i class="fa-solid fa-truck-monster"></i> 4x4 & Rentals</button>
+              <button class="search-tab ${(this.selectedCategoryFilter || 'all') === 'all' ? 'active' : ''}" data-cat="all" onclick="window.safarnamaApp.setSearchCategory('all', this)"><i class="fa-solid fa-globe"></i> All Places</button>
+              <button class="search-tab ${this.selectedCategoryFilter === 'mountains' ? 'active' : ''}" data-cat="mountains" onclick="window.safarnamaApp.setSearchCategory('mountains', this)"><i class="fa-solid fa-mountain"></i> Mountains &amp; Valleys</button>
+              <button class="search-tab ${this.selectedCategoryFilter === 'lakes' ? 'active' : ''}" data-cat="lakes" onclick="window.safarnamaApp.setSearchCategory('lakes', this)"><i class="fa-solid fa-water"></i> Alpine Lakes</button>
+              <button class="search-tab ${this.selectedCategoryFilter === 'historic' ? 'active' : ''}" data-cat="historic" onclick="window.safarnamaApp.setSearchCategory('historic', this)"><i class="fa-solid fa-landmark"></i> Heritage Sites</button>
             </div>
 
             <!-- Dynamic Search Form Container -->
@@ -1601,237 +1804,74 @@ class SafarNamaApp {
             </div>
           </div>
 
-          <!-- Quick Service Pillars Cards for Guided Tours, Mountain Stays, 4x4 Rentals & Road Status -->
-          <div class="hero-quick-services">
-            <div class="quick-service-card" onclick="window.safarnamaApp.navigateTo('tours')">
-              <div class="quick-icon emerald"><i class="fa-solid fa-map-location-dot"></i></div>
-              <div class="quick-info">
-                <h4>Guided Tours</h4>
-                <p>All-inclusive mountain expeditions</p>
-              </div>
-              <button class="btn btn-xs btn-emerald" onclick="event.stopPropagation(); window.safarnamaApp.navigateTo('tours')">
-                Explore <i class="fa-solid fa-arrow-right"></i>
-              </button>
-            </div>
-            <div class="quick-service-card" onclick="window.safarnamaApp.navigateTo('hotels')">
-              <div class="quick-icon gold"><i class="fa-solid fa-hotel"></i></div>
-              <div class="quick-info">
-                <h4>Mountain Stays</h4>
-                <p>Heritage forts, chalets & pods</p>
-              </div>
-              <button class="btn btn-xs btn-gold" onclick="event.stopPropagation(); window.safarnamaApp.navigateTo('hotels')">
-                Explore <i class="fa-solid fa-arrow-right"></i>
-              </button>
-            </div>
-            <div class="quick-service-card" onclick="window.safarnamaApp.navigateTo('transport')">
-              <div class="quick-icon cyan"><i class="fa-solid fa-truck-monster"></i></div>
-              <div class="quick-info">
-                <h4>4x4 & Rentals</h4>
-                <p>Prados & chauffeured mountain jeeps</p>
-              </div>
-              <button class="btn btn-xs btn-cyan" onclick="event.stopPropagation(); window.safarnamaApp.navigateTo('transport')">
-                Explore <i class="fa-solid fa-arrow-right"></i>
-              </button>
-            </div>
-            <div class="quick-service-card" onclick="window.safarnamaApp.navigateTo('road-status')">
-              <div class="quick-icon ruby"><i class="fa-solid fa-satellite-dish"></i></div>
-              <div class="quick-info">
-                <h4>Road Conditions</h4>
-                <p>Live KKH & Babusar pass radar</p>
-              </div>
-              <button class="btn btn-xs btn-outline" onclick="event.stopPropagation(); window.safarnamaApp.navigateTo('road-status')">
-                Radar <i class="fa-solid fa-arrow-right"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Floating Statistics Section -->
-          <div class="stats-floating-bar">
-            <div class="stat-glass-pill">
-              <div class="stat-icon text-emerald"><i class="fa-solid fa-mountain-sun"></i></div>
-              <div class="stat-data">
-                <div class="stat-val text-gradient-emerald">50+</div>
-                <div class="stat-lbl">Verified Mountain Valleys</div>
-              </div>
-            </div>
-            <div class="stat-glass-pill">
-              <div class="stat-icon text-cyan"><i class="fa-solid fa-truck-monster"></i></div>
-              <div class="stat-data">
-                <div class="stat-val text-gradient-cyan">20+</div>
-                <div class="stat-lbl">Off-Road 4x4 Expeditions</div>
-              </div>
-            </div>
-            <div class="stat-glass-pill">
-              <div class="stat-icon text-gold"><i class="fa-solid fa-umbrella-beach"></i></div>
-              <div class="stat-data">
-                <div class="stat-val text-gold">15+</div>
-                <div class="stat-lbl">Coastal & Desert Spots</div>
-              </div>
-            </div>
-            <div class="stat-glass-pill">
-              <div class="stat-icon text-emerald"><i class="fa-solid fa-route"></i></div>
-              <div class="stat-data">
-                <div class="stat-val">1,000+ KM</div>
-                <div class="stat-lbl">Live Highway Surveillance</div>
-              </div>
-            </div>
+          <!-- Quick Region Shortcut Pills for Destinations / Booking Places -->
+          <div class="hero-quick-places-pills">
+            <span class="quick-pill-label"><i class="fa-solid fa-location-dot text-emerald"></i> Popular:</span>
+            <button class="quick-place-pill" onclick="window.safarnamaApp.navigateTo('explore', { query: 'Hunza' })">Hunza Valley</button>
+            <button class="quick-place-pill" onclick="window.safarnamaApp.navigateTo('explore', { query: 'Skardu' })">Skardu &amp; Deosai</button>
+            <button class="quick-place-pill" onclick="window.safarnamaApp.navigateTo('explore', { query: 'Swat' })">Swat &amp; Kalam</button>
+            <button class="quick-place-pill" onclick="window.safarnamaApp.navigateTo('explore', { query: 'Neelum' })">Neelum Valley</button>
+            <button class="quick-place-pill" onclick="window.safarnamaApp.navigateTo('explore', { query: 'Gwadar' })">Gwadar Coast</button>
           </div>
         </div>
       </section>
 
-      <!-- Featured Domestic Tour Packages -->
-      <section class="section-container">
-        <div class="section-header-row">
-          <div>
-            <span class="section-kicker">CURATED EXPEDITIONS</span>
-            <h2 class="section-title">Trending Pakistan Tour Packages</h2>
-            <p class="text-muted">All-inclusive guided expeditions with verified mountain drivers, deluxe stays & PKR pricing.</p>
-          </div>
-          <button class="btn btn-outline" onclick="window.safarnamaApp.navigateTo('tours')">
-            View All ${state.tours.length} Guided Tours <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-
-        <div class="tours-grid">
-          ${state.tours.slice(0, 6).map(t => this.renderTourCardHtml(t)).join('')}
-        </div>
-      </section>
-
-      <!-- Iconic Pakistani Valleys & Destinations Showcase -->
-      <section class="section-container">
-        <div class="section-header-row">
-          <div>
-            <span class="section-kicker">DESTINATION GUIDES</span>
-            <h2 class="section-title">Explore Iconic Pakistani Destinations</h2>
-            <p class="text-muted">Detailed guides, altitudes, climate data, and road accessibility across Pakistan.</p>
-          </div>
-        </div>
-
-        <div class="destinations-grid">
-          ${state.destinations.map(d => this.renderDestinationCardHtml(d)).join('')}
-        </div>
-      </section>
-
-      <!-- SafarAI Domestic Travel Assistant Banner -->
-      <section class="section-container">
-        <div class="ai-cta-banner">
-          <div class="ai-cta-content">
-            <span class="badge-gold"><i class="fa-solid fa-wand-magic-sparkles"></i> AI TRIP PLANNER</span>
-            <h2>Let SafarAI Build Your Perfect Pakistan Itinerary</h2>
-            <p>
-              Tell us your starting city, budget in PKR, and travel style. Our localized AI creates realistic day-by-day itineraries accounting for northern mountain roads, hotel bookings, and packing checklists.
-            </p>
-            <div class="ai-cta-actions">
-              <button class="btn btn-gold btn-lg" onclick="window.safarnamaApp.navigateTo('ai-planner')">
-                <i class="fa-solid fa-sparkles"></i> Launch SafarAI Planner
-              </button>
+      <!-- Floating Statistics Band below Hero -->
+      <section class="hero-stats-band">
+        <div class="stats-floating-bar">
+          <div class="stat-glass-pill">
+            <div class="stat-data">
+              <div class="stat-val">50+</div>
+              <div class="stat-lbl">Verified Mountain Valleys</div>
             </div>
           </div>
-          <div class="ai-cta-visual">
-            <div class="ai-preview-card">
-              <div class="ai-prev-header">
-                <span class="dot green"></span><span class="dot yellow"></span><span class="dot red"></span>
-                <span>SafarAI Pakistan Assistant</span>
-              </div>
-              <div class="ai-prev-body">
-                <div class="msg ai">"Can I take my Honda Civic to Hunza and across Babusar Pass?"</div>
-                <div class="msg user">"✅ Yes! The KKH and Hazara Expressway are fully carpeted. Only Deosai Plains requires a local 4x4 jeep!"</div>
-              </div>
+          <div class="stat-glass-pill">
+            <div class="stat-data">
+              <div class="stat-val">100%</div>
+              <div class="stat-lbl">Verified Road Clearance</div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- Hotel & Glamping Stays Preview -->
-      <section class="section-container">
-        <div class="section-header-row">
-          <div>
-            <span class="section-kicker">VERIFIED STAYS</span>
-            <h2 class="section-title">Luxury Resorts & Glamping Pods</h2>
-            <p class="text-muted">Handpicked heritage fort hotels, lakeside pagodas, and heated alpine chalets.</p>
+          <div class="stat-glass-pill">
+            <div class="stat-data">
+              <div class="stat-val">15+</div>
+              <div class="stat-lbl">Coastal &amp; Desert Spots</div>
+            </div>
           </div>
-          <button class="btn btn-outline" onclick="window.safarnamaApp.navigateTo('hotels')">
-            View All ${state.hotels.length} Mountain Stays <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-
-        <div class="hotels-grid">
-          ${state.hotels.slice(0, 4).map(h => this.renderHotelCardHtml(h)).join('')}
-        </div>
-      </section>
-
-      <!-- 4x4 Mountain Transport Rentals Preview -->
-      <section class="section-container">
-        <div class="section-header-row">
-          <div>
-            <span class="section-kicker">CHAUFFEURED 4X4 FLEET</span>
-            <h2 class="section-title">Mountain 4x4s, Grand Cabins & Coasters</h2>
-            <p class="text-muted">High-clearance Prado TX, Grand Cabins, and local rugged jeeps with certified mountain chauffeurs.</p>
-          </div>
-          <button class="btn btn-outline" onclick="window.safarnamaApp.navigateTo('transport')">
-            View All ${state.transport.length} 4x4 Vehicles <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
-
-        <div class="transport-grid">
-          ${state.transport.slice(0, 3).map(tr => this.renderTransportCardHtml(tr)).join('')}
-        </div>
-      </section>
-
-      <!-- Travel Intelligence & Practical Guidance Section -->
-      <section class="section-container">
-        <div class="section-header-row">
-          <div>
-            <span class="section-kicker"><i class="fa-solid fa-compass-drafting"></i> TRAVEL INTELLIGENCE</span>
-            <h2 class="section-title">Pakistan Domestic Travel Guides</h2>
-            <p class="text-muted">High-altitude advice, seasonal road advisories, and local tips for domestic explorers.</p>
-          </div>
-        </div>
-
-        <div class="travel-guides-grid">
-          <div class="guide-glass-card">
-            <div class="guide-icon text-emerald"><i class="fa-solid fa-calendar-check"></i></div>
-            <h3>Best Time to Visit</h3>
-            <p><strong>Gilgit & Hunza:</strong> May to Oct (Autumn foliage in Oct-Nov).<br/><strong>Gwadar & Coastal:</strong> Oct to March.<br/><strong>Swat & Malam Jabba:</strong> Skiing in Dec-Feb, lush summers.</p>
-          </div>
-          <div class="guide-glass-card">
-            <div class="guide-icon text-cyan"><i class="fa-solid fa-shield-halved"></i></div>
-            <h3>Roads & Security Checkpoints</h3>
-            <p>Keep original CNIC / NICOP and vehicle registration handy for KKH and KP checkpoints. Follow NHMP advisory line 130 in mountain passes.</p>
-          </div>
-          <div class="guide-glass-card">
-            <div class="guide-icon text-gold"><i class="fa-solid fa-wallet"></i></div>
-            <h3>Cash & ATM Access</h3>
-            <p>While SafarNama accepts JazzCash & cards online, carry cash in PKR for remote off-road valleys (Passu, Tato, Arang Kel) where telecom towers may fluctuate.</p>
-          </div>
-          <div class="guide-glass-card">
-            <div class="guide-icon text-ruby"><i class="fa-solid fa-heart-pulse"></i></div>
-            <h3>High Altitude Wellness</h3>
-            <p>Acclimatize in Chilas or Karimabad before ascending to Babusar (4,173m) or Khunjerab Pass (4,693m). Keep hydration packs and motion sickness tablets.</p>
+          <div class="stat-glass-pill">
+            <div class="stat-data">
+              <div class="stat-val">1,000+ KM</div>
+              <div class="stat-lbl">Live Highway Surveillance</div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- Why Choose SafarNama PK Value Grid -->
       <section class="section-container">
+        <div class="section-header-row" style="margin-bottom: 1.5rem;">
+          <div>
+            <span class="section-kicker">DOMESTIC ASSURANCES</span>
+            <h2 class="section-title">Built for Pakistan's terrain &amp; logistics</h2>
+          </div>
+        </div>
         <div class="trust-grid">
           <div class="trust-card">
-            <div class="trust-icon"><i class="fa-solid fa-flag text-emerald"></i></div>
+            <div class="trust-number">01</div>
             <h3>100% Pakistan Domestic Focus</h3>
             <p>Tailored exclusively for domestic travelers and northern logistics without confusing international overhead.</p>
           </div>
           <div class="trust-card">
-            <div class="trust-icon"><i class="fa-solid fa-mobile-retro text-gold"></i></div>
-            <h3>JazzCash & Easypaisa in PKR</h3>
+            <div class="trust-number">02</div>
+            <h3>JazzCash &amp; Easypaisa in PKR</h3>
             <p>Instant booking confirmation via native Pakistani mobile accounts, Raast ID, and credit/debit cards.</p>
           </div>
           <div class="trust-card">
-            <div class="trust-icon"><i class="fa-solid fa-satellite-dish text-glacier"></i></div>
-            <h3>Real-Time Road & Weather Alerts</h3>
+            <div class="trust-number">03</div>
+            <h3>Real-Time Road &amp; Weather Alerts</h3>
             <p>Direct highway police and local operator updates for KKH, Babusar, Lowari, and Skardu roads.</p>
           </div>
           <div class="trust-card">
-            <div class="trust-icon"><i class="fa-solid fa-qrcode text-ruby"></i></div>
+            <div class="trust-number">04</div>
             <h3>Instant Digital QR Boarding Pass</h3>
             <p>Printable vouchers and digital passes ready for hassle-free checkpoint verification.</p>
           </div>
@@ -1912,7 +1952,7 @@ class SafarNamaApp {
             </div>
             <div style="display: flex; gap: 6px; align-items: center;">
               <button class="btn btn-xs btn-outline" onclick="event.stopPropagation(); window.safarnamaApp.viewDestination('${dest.id}')">Explore</button>
-              <button class="btn btn-xs btn-emerald" onclick="event.stopPropagation(); window.safarnamaApp.bookTourForDestination('${dest.id}')"><i class="fa-solid fa-ticket"></i> Book Tour</button>
+              <button class="btn btn-xs btn-emerald" onclick="event.stopPropagation(); window.safarnamaApp.bookTourForDestination('${dest.id}')"><i class="fa-solid fa-calendar-check"></i> Book Place</button>
             </div>
           </div>
         </div>
@@ -1975,6 +2015,237 @@ class SafarNamaApp {
   }
 
   // --- Views ---
+
+  // --- Places / Explore View (Dedicated Destination Catalog) ---
+
+  renderExploreView(params = {}) {
+    const mainContainer = document.getElementById('app-main-content');
+    if (!mainContainer) return;
+
+    this.selectedExploreRegion = params.region || 'all';
+    this.selectedExploreCategory = params.category || 'all';
+    this.exploreSearchQuery = params.query || '';
+    this.exploreSortBy = 'featured';
+
+    const initialItems = this._getFilteredExploreDestinations();
+
+    mainContainer.innerHTML = `
+      <div class="explore-view-container" style="max-width: var(--container-max); margin: 0 auto; padding: 2rem 1.25rem 4rem;">
+        <!-- Page Header -->
+        <div class="explore-header" style="margin-bottom: 2rem;">
+          <div class="hero-pill-badge" style="margin-bottom: 0.75rem;">
+            <i class="fa-solid fa-compass text-emerald"></i> <span>Pakistan Domestic Destinations</span>
+          </div>
+          <h1 style="font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 0.5rem;">
+            Explore &amp; Book Iconic <span class="text-gradient-emerald">Pakistani Places</span>
+          </h1>
+          <p class="text-muted" style="max-width: 680px; font-size: 0.95rem;">
+            Discover breathtaking mountain valleys, alpine lakes, UNESCO world heritage sites, and coastal wonderlands from Karakoram to the Arabian Sea with verified road clearance and instant booking.
+          </p>
+        </div>
+
+        <!-- Filter Card -->
+        <div class="explore-filter-card" style="background: var(--glass-bg); backdrop-filter: var(--backdrop-blur); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
+          <!-- Search input -->
+          <div style="position: relative; margin-bottom: 1rem;">
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+            <input
+              type="text"
+              id="explore-search-input"
+              class="form-input"
+              placeholder="Search by valley name, lake, city, or activity..."
+              value="${this.exploreSearchQuery}"
+              style="padding-left: 2.75rem; width: 100%; border-radius: var(--radius-md);"
+              oninput="window.safarnamaApp.handleExploreFilterChange()"
+            />
+          </div>
+
+          <!-- Region Filter Pills -->
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.85rem;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-right: 0.25rem;">Region:</span>
+            ${[
+              { id: 'all', label: 'All Pakistan' },
+              { id: 'Gilgit-Baltistan', label: 'Gilgit-Baltistan' },
+              { id: 'Khyber Pakhtunkhwa', label: 'Khyber Pakhtunkhwa' },
+              { id: 'Azad Jammu & Kashmir', label: 'Azad Kashmir' },
+              { id: 'Balochistan', label: 'Balochistan' },
+              { id: 'Punjab', label: 'Punjab' },
+              { id: 'Sindh', label: 'Sindh' }
+            ].map(r => `
+              <button
+                class="category-pill-btn ${this.selectedExploreRegion === r.id ? 'active' : ''}"
+                data-explore-region="${r.id}"
+                onclick="window.safarnamaApp.setExploreRegion('${r.id}')"
+                style="padding: 0.35rem 0.85rem; font-size: 0.82rem; border-radius: var(--radius-full);"
+              >
+                ${r.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Category Filter Pills & Sort Selector Row -->
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-right: 0.25rem;">Category:</span>
+              ${[
+                { id: 'all', label: 'All Categories' },
+                { id: 'mountains', label: 'Mountains & Valleys' },
+                { id: 'lakes', label: 'Alpine Lakes' },
+                { id: 'historic', label: 'Heritage & Forts' },
+                { id: 'coastal', label: 'Coastal & Beaches' }
+              ].map(c => `
+                <button
+                  class="category-pill-btn ${this.selectedExploreCategory === c.id ? 'active' : ''}"
+                  data-explore-cat="${c.id}"
+                  onclick="window.safarnamaApp.setExploreCategory('${c.id}')"
+                  style="padding: 0.35rem 0.85rem; font-size: 0.82rem; border-radius: var(--radius-full);"
+                >
+                  ${c.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Sort By -->
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <label for="explore-sort-select" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Sort by:</label>
+              <select
+                id="explore-sort-select"
+                class="form-select"
+                onchange="window.safarnamaApp.setExploreSort(this.value)"
+                style="padding: 0.35rem 0.85rem; font-size: 0.82rem; border-radius: var(--radius-md);"
+              >
+                <option value="featured">Featured Corridors</option>
+                <option value="name-asc">Name (A to Z)</option>
+                <option value="price-asc">Tour Cost: Low to High</option>
+                <option value="price-desc">Tour Cost: High to Low</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Meta Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+          <div id="explore-results-count">Showing <strong>${initialItems.length}</strong> destinations</div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-outline btn-xs" onclick="window.safarnamaApp.resetExploreFilters()">
+              <i class="fa-solid fa-rotate-left"></i> Reset Filters
+            </button>
+            <button class="btn btn-emerald btn-xs" onclick="window.safarnamaApp.openFullscreenMap()">
+              <i class="fa-solid fa-map-location-dot"></i> View on Interactive Map
+            </button>
+          </div>
+        </div>
+
+        <!-- Destinations Grid -->
+        <div class="destinations-grid" id="explore-destinations-grid">
+          ${initialItems.map(d => this.renderDestinationCardHtml(d)).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  _getFilteredExploreDestinations() {
+    const q = (this.exploreSearchQuery || '').toLowerCase().trim();
+    const region = this.selectedExploreRegion || 'all';
+    const cat = this.selectedExploreCategory || 'all';
+    const sort = this.exploreSortBy || 'featured';
+
+    let result = state.destinations.filter(d => {
+      const matchQ = !q ||
+        d.name.toLowerCase().includes(q) ||
+        d.region.toLowerCase().includes(q) ||
+        (d.tagline && d.tagline.toLowerCase().includes(q));
+
+      const matchRegion = region === 'all' ||
+        d.region.toLowerCase().includes(region.toLowerCase());
+
+      let matchCat = true;
+      if (cat === 'mountains') matchCat = d.category.toLowerCase().includes('mountain') || d.category.toLowerCase().includes('valley');
+      else if (cat === 'lakes') matchCat = d.name.toLowerCase().includes('lake') || (d.highlights && d.highlights.some(h => h.toLowerCase().includes('lake')));
+      else if (cat === 'historic') matchCat = d.category.toLowerCase().includes('heritage') || d.category.toLowerCase().includes('cultural');
+      else if (cat === 'coastal') matchCat = d.region.toLowerCase().includes('balochistan') || d.region.toLowerCase().includes('sindh');
+
+      return matchQ && matchRegion && matchCat;
+    });
+
+    if (sort === 'name-asc') {
+      result.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sort === 'price-asc') {
+      result.sort((a, b) => (a.averageTourPrice || 0) - (b.averageTourPrice || 0));
+    } else if (sort === 'price-desc') {
+      result.sort((a, b) => (b.averageTourPrice || 0) - (a.averageTourPrice || 0));
+    }
+
+    return result;
+  }
+
+  setExploreRegion(region) {
+    this.selectedExploreRegion = region;
+    this.refreshExploreGrid();
+    document.querySelectorAll('[data-explore-region]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-explore-region') === region);
+    });
+  }
+
+  setExploreCategory(cat) {
+    this.selectedExploreCategory = cat;
+    this.refreshExploreGrid();
+    document.querySelectorAll('[data-explore-cat]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-explore-cat') === cat);
+    });
+  }
+
+  setExploreSort(sortVal) {
+    this.exploreSortBy = sortVal;
+    this.refreshExploreGrid();
+  }
+
+  handleExploreFilterChange() {
+    const input = document.getElementById('explore-search-input');
+    if (input) {
+      this.exploreSearchQuery = input.value;
+      this.refreshExploreGrid();
+    }
+  }
+
+  resetExploreFilters() {
+    this.selectedExploreRegion = 'all';
+    this.selectedExploreCategory = 'all';
+    this.exploreSearchQuery = '';
+    this.exploreSortBy = 'featured';
+    const input = document.getElementById('explore-search-input');
+    if (input) input.value = '';
+    const sort = document.getElementById('explore-sort-select');
+    if (sort) sort.value = 'featured';
+    document.querySelectorAll('[data-explore-region]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-explore-region') === 'all');
+    });
+    document.querySelectorAll('[data-explore-cat]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-explore-cat') === 'all');
+    });
+    this.refreshExploreGrid();
+  }
+
+  refreshExploreGrid() {
+    const grid = document.getElementById('explore-destinations-grid');
+    const countEl = document.getElementById('explore-results-count');
+    if (!grid) return;
+    const items = this._getFilteredExploreDestinations();
+    if (countEl) countEl.innerHTML = `Showing <strong>${items.length}</strong> destinations`;
+    if (items.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;">
+          <i class="fa-solid fa-mountain" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+          <h3>No destinations match your criteria</h3>
+          <p class="text-muted">Try resetting your search query or selecting a different region.</p>
+          <button class="btn btn-emerald btn-sm" onclick="window.safarnamaApp.resetExploreFilters()" style="margin-top: 1rem;">Show All Destinations</button>
+        </div>
+      `;
+    } else {
+      grid.innerHTML = items.map(d => this.renderDestinationCardHtml(d)).join('');
+    }
+  }
+
 
   renderToursView() {
     const mainContainer = document.getElementById('app-main-content');
@@ -3412,13 +3683,13 @@ class SafarNamaApp {
               <div class="user-booking-card">
                 <div class="booking-card-top">
                   <div>
-                    <span class="badge-emerald">CONFIRMED TRIP</span>
+                    <span class="badge-emerald">DEMO BOOKING (NO PAYMENT)</span>
                     <h3 class="bk-title">${b.title}</h3>
                     <div class="bk-ref text-mono">Voucher ID: <strong>${b.id}</strong></div>
                   </div>
                   <div class="bk-price-block">
                     <div class="bk-amount">${state.formatPrice(b.finalAmountPKR)}</div>
-                    <div class="bk-gw"><i class="fa-solid fa-shield-check text-emerald"></i> Paid via ${b.paymentMethod}</div>
+                    <div class="bk-gw"><i class="fa-solid fa-circle-info text-emerald"></i> Simulated ${b.paymentMethod} checkout (no charge)</div>
                   </div>
                 </div>
 
@@ -3774,6 +4045,7 @@ class SafarNamaApp {
     const alert = state.roadAlerts.find(a => a.id === alertId);
     if (!alert) return;
     this.navigateTo('home');
+    console.log("[SafarNama] app.init() complete: header & home rendered!");
     setTimeout(() => {
       travelMap.flyTo(alert.coordinates, 8);
     }, 300);
@@ -3783,6 +4055,7 @@ class SafarNamaApp {
     const route = (state.routes || []).find(r => r.id === routeId);
     if (!route) return;
     this.navigateTo('home');
+    console.log("[SafarNama] app.init() complete: header & home rendered!");
     setTimeout(() => {
       travelMap.setFilter('routes');
       // Update UI map pills
@@ -4579,7 +4852,7 @@ class SafarNamaApp {
               id="search-dest-select"
               class="search-input dest-combo-input"
               list="search-dest-datalist-all"
-              placeholder="Any city, valley or region..."
+              placeholder="e.g. Hunza, Skardu, Swat, Gwadar..."
               value="${this.selectedDestinationFilter !== 'all' ? this.selectedDestinationFilter : ''}"
               autocomplete="off"
             />
@@ -4587,84 +4860,75 @@ class SafarNamaApp {
               ${this.getDestinationDatalistOptions()}
             </datalist>
           </div>
-          <span class="dest-combo-hint"><i class="fa-solid fa-pen-to-square"></i> Type any custom destination</span>
+          <span class="dest-combo-hint"><i class="fa-solid fa-pen-to-square"></i> Search any valley or place</span>
         </div>
 
         <div class="search-field">
-          <label><i class="fa-solid fa-car-side text-gold"></i> Departure City</label>
-          <select id="search-origin-select" class="search-input">
-            <optgroup label="── Major Cities ──">
-              <option value="Islamabad">Islamabad / Rawalpindi</option>
-              <option value="Lahore">Lahore</option>
-              <option value="Karachi">Karachi</option>
-              <option value="Peshawar">Peshawar</option>
-              <option value="Multan">Multan</option>
-            </optgroup>
-            <optgroup label="── Balochistan ──">
-              <option value="Quetta">Quetta (Capital)</option>
-              <option value="Gwadar">Gwadar</option>
-              <option value="Turbat">Turbat</option>
-              <option value="Khuzdar">Khuzdar</option>
-              <option value="Hub">Hub</option>
-              <option value="Chaman">Chaman</option>
-              <option value="Zhob">Zhob</option>
-              <option value="Sibi">Sibi</option>
-              <option value="Dera Bugti">Dera Bugti</option>
-              <option value="Loralai">Loralai</option>
-              <option value="Nushki">Nushki</option>
-              <option value="Dalbandin">Dalbandin</option>
-              <option value="Panjgur">Panjgur</option>
-              <option value="Kharan">Kharan</option>
-              <option value="Awaran">Awaran</option>
-              <option value="Mastung">Mastung</option>
-              <option value="Kalat">Kalat</option>
-              <option value="Lasbela">Lasbela (Uthal)</option>
-              <option value="Ormara">Ormara</option>
-              <option value="Pasni">Pasni</option>
-              <option value="Surab">Surab</option>
-              <option value="Harnai">Harnai</option>
-              <option value="Ziarat">Ziarat</option>
-              <option value="Bela">Bela</option>
-              <option value="Washuk">Washuk (Basima)</option>
-              <option value="Musakhel">Musakhel</option>
-              <option value="Sherani">Sherani (Mughal Kot)</option>
-              <option value="Kech">Kech (Mand)</option>
-              <option value="Jhal Magsi">Jhal Magsi</option>
-              <option value="Kohlu">Kohlu</option>
-              <option value="Barkhan">Barkhan</option>
-              <option value="Duki">Duki</option>
-            </optgroup>
+          <label><i class="fa-solid fa-map text-gold"></i> Province / Region</label>
+          <select id="search-region-select" class="search-input">
+            <option value="all">All Pakistan</option>
+            <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
+            <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
+            <option value="Azad Jammu & Kashmir">Azad Kashmir</option>
+            <option value="Balochistan">Balochistan</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Sindh">Sindh</option>
           </select>
         </div>
 
         <div class="search-field">
-          <label><i class="fa-solid fa-calendar-days text-cyan"></i> Travel Date</label>
-          <input type="date" id="search-date" class="search-input" value="2026-09-15" min="2026-09-04" />
-        </div>
-
-        <div class="search-field">
-          <label><i class="fa-solid fa-money-bill-wave text-emerald"></i> Max Budget (PKR)</label>
-          <select id="search-budget-select" class="search-input">
-            <option value="50000">Under Rs. 50,000</option>
-            <option value="80000">Under Rs. 80,000</option>
-            <option value="120000">Under Rs. 120,000</option>
-            <option value="200000" selected>Any Budget (Up to Rs. 200k)</option>
+          <label><i class="fa-solid fa-calendar-check text-cyan"></i> Best Travel Season</label>
+          <select id="search-season-select" class="search-input">
+            <option value="all">Any Season</option>
+            <option value="summer">Summer Peak (May - Sep)</option>
+            <option value="autumn">Autumn Foliage (Oct - Nov)</option>
+            <option value="spring">Spring Blossom (Mar - Apr)</option>
+            <option value="winter">Winter Snow (Dec - Feb)</option>
           </select>
         </div>
 
         <button type="submit" class="btn btn-emerald btn-search-submit">
-          <i class="fa-solid fa-magnifying-glass"></i> Search Real-Time
+          <i class="fa-solid fa-compass"></i> Search Places to Book
         </button>
       </form>
 
       <div class="search-quick-direct">
-        <i class="fa-solid fa-bolt text-gold"></i> Quick Direct Access: 
-        <a href="javascript:void(0)" onclick="window.safarnamaApp.navigateTo('tours')">Guided Tours</a> • 
-        <a href="javascript:void(0)" onclick="window.safarnamaApp.navigateTo('hotels')">Mountain Stays</a> • 
-        <a href="javascript:void(0)" onclick="window.safarnamaApp.navigateTo('transport')">4x4 Rentals</a> • 
-        <a href="javascript:void(0)" onclick="window.safarnamaApp.navigateTo('road-status')">Live Highway Radar</a>
+        <i class="fa-solid fa-compass text-emerald"></i> Direct Access: 
+        <a href="javascript:void(0)" onclick="window.safarnamaApp.navigateTo('explore')">Explore All 50+ Places &amp; Valleys &rarr;</a> • 
+        <a href="javascript:void(0)" onclick="window.safarnamaApp.openFullscreenMap()">Interactive Map</a>
       </div>
     `;
+  }
+
+  handleDestinationSearch(query = '') {
+    const grid = document.getElementById('home-destinations-grid');
+    if (!grid) return;
+    const q = query.toLowerCase().trim();
+    const filtered = q
+      ? state.destinations.filter(d =>
+          d.name.toLowerCase().includes(q) ||
+          d.region.toLowerCase().includes(q) ||
+          (d.tagline && d.tagline.toLowerCase().includes(q))
+        )
+      : state.destinations;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;">
+          <i class="fa-solid fa-mountain" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+          <h3>No booking places found for "${query}"</h3>
+          <p class="text-muted">Try searching another valley, region, or reset the filter.</p>
+          <button class="btn btn-emerald btn-sm" onclick="window.safarnamaApp.handleDestinationSearch('')" style="margin-top: 1rem;">Show All Places</button>
+        </div>
+      `;
+    } else {
+      grid.innerHTML = filtered.map(d => this.renderDestinationCardHtml(d)).join('');
+    }
+
+    const section = document.getElementById('home-destinations-section');
+    if (section && q) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   setSearchCategory(cat, btnElement) {
@@ -4673,62 +4937,15 @@ class SafarNamaApp {
       const match = t.getAttribute('data-cat') === cat || (btnElement && t === btnElement);
       t.classList.toggle('active', !!match);
     });
-    const formContainer = document.getElementById('hero-search-form-container');
-    if (formContainer) {
-      formContainer.innerHTML = this.renderSearchFormInnerHtml();
-    }
   }
 
   handleSearchSubmit() {
-    const cat = this.selectedCategoryFilter || 'all';
-
-    if (cat === 'hotels') {
-      const destInput = document.getElementById('search-dest-select');
-      const destVal = destInput ? destInput.value.trim() : '';
-      // Match typed value to known destination id or use custom city as-is
-      const matched = state.destinations.find(d =>
-        d.id === destVal || d.name.toLowerCase() === destVal.toLowerCase()
-      );
-      this.selectedDestinationFilter = matched ? matched.id : (destVal || 'all');
-      this.customDestinationCity = !matched && destVal ? destVal : null;
-      this.hotelSearchQuery = '';
-      this.navigateTo('hotels');
-      return;
-    }
-
-    if (cat === 'transport') {
-      const transType = document.getElementById('search-transport-type');
-      this.selectedTransportCategory = (transType && transType.value !== 'all') ? transType.value : 'all';
-      this.transportSearchQuery = '';
-      this.navigateTo('transport');
-      return;
-    }
-
-    // Default 'tours' or 'all'
     const destInput = document.getElementById('search-dest-select');
     const destVal = destInput ? destInput.value.trim() : '';
-    if (destVal) {
-      const matched = state.destinations.find(d =>
-        d.id === destVal || d.name.toLowerCase() === destVal.toLowerCase()
-      );
-      if (matched) {
-        this.selectedDestinationFilter = matched.id;
-        this.searchQuery = '';
-      } else {
-        this.selectedDestinationFilter = 'all';
-        this.searchQuery = destVal;
-      }
-    } else {
-      this.selectedDestinationFilter = 'all';
-      this.searchQuery = '';
-    }
-    this.navigateTo('tours');
-    setTimeout(() => {
-      const customInp = document.getElementById('custom-city-tour-input');
-      if (customInp && destVal) {
-        customInp.value = destVal;
-      }
-    }, 60);
+    const regionSelect = document.getElementById('search-region-select');
+    const regionVal = regionSelect ? regionSelect.value : 'all';
+    const catVal = this.selectedCategoryFilter || 'all';
+    this.navigateTo('explore', { query: destVal, region: regionVal, category: catVal });
   }
 
   /** Returns all <option> entries for destination datalists */
@@ -4799,7 +5016,7 @@ class SafarNamaApp {
           <div class="api-modal-icon"><i class="fa-solid fa-key"></i></div>
           <div>
             <h2>API Key Setup & Integrations 🇵🇰</h2>
-            <p class="text-muted">Configure external services for real-time generative AI, interactive maps, and live data.</p>
+            <p class="text-muted">Configure external services for real-time generative AI, interactive maps, and live data. Gemini keys entered here are kept in memory for this session only; use a server-side proxy (GEMINI_API_ENDPOINT) in production.</p>
           </div>
         </div>
 
@@ -4822,7 +5039,7 @@ class SafarNamaApp {
 
             <div class="api-input-wrap">
               <div class="api-input-row">
-                <input type="password" id="input-gemini-key" class="form-input text-mono" placeholder="AIzaSy..." value="${currentGeminiKey}" />
+                <input type="password" id="input-gemini-key" class="form-input text-mono" placeholder="Session-only key (not stored)" value="" autocomplete="off" />
                 <button type="button" class="btn btn-outline btn-sm" onclick="window.safarnamaApp.toggleKeyVisibility('input-gemini-key', this)" title="Toggle Visibility">
                   <i class="fa-solid fa-eye"></i>
                 </button>
@@ -4840,7 +5057,7 @@ class SafarNamaApp {
                 <i class="fa-solid fa-vial"></i> Test Connection
               </button>
               <button class="btn btn-sm btn-emerald" onclick="window.safarnamaApp.saveGeminiKey()">
-                <i class="fa-solid fa-floppy-disk"></i> Save Gemini Key
+                <i class="fa-solid fa-key"></i> Apply Gemini Key (Session Only)
               </button>
               ${currentGeminiKey ? `<button class="btn btn-sm btn-outline text-ruby" onclick="window.safarnamaApp.clearGeminiKey()"><i class="fa-solid fa-trash"></i> Remove Key</button>` : ''}
             </div>
@@ -4936,7 +5153,7 @@ class SafarNamaApp {
 
     if (resultBox) {
       resultBox.className = 'api-test-feedback success';
-      resultBox.innerHTML = '<i class="fa-solid fa-check"></i> Google Gemini API key saved to browser storage!';
+      resultBox.innerHTML = '<i class="fa-solid fa-check"></i> Gemini key applied for this browser session only — it is not stored in localStorage.';
     }
 
     const badge = document.getElementById('gemini-status-badge');
@@ -4946,8 +5163,8 @@ class SafarNamaApp {
     }
 
     this.showToast({
-      title: 'API Key Saved',
-      message: val ? 'Google Gemini API key connected!' : 'Gemini key removed; reverted to local mode.',
+      title: 'API Key Applied',
+      message: val ? 'Gemini key connected for this session only (not persisted).' : 'Gemini key removed; reverted to local mode.',
       type: 'success'
     });
 
@@ -5027,6 +5244,7 @@ class SafarNamaApp {
 
 // Instantiate master app
 export const app = new SafarNamaApp();
+console.log("[SafarNama] app.js evaluated, readyState:", document.readyState);
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     app.init();

@@ -1,61 +1,52 @@
 /**
- * SafarNama PK - Application Environment & API Keys Configuration
- * Automatically loads from .env and provides seamless fallback
+ * SafarNama PK - Build-time public configuration (LEGACY STATIC SPA)
+ *
+ * SECURITY: this code runs in the browser. Never commit real secrets here (or to
+ * a source-controlled .env file) — anything shipped to the client is public.
+ * Supply public config at BUILD/DEPLOY time by injecting a global before
+ * js/app.js loads, e.g.:
+ *
+ *   <script>window.__SAFARNAMA_CONFIG__ = {
+ *     SUPABASE_URL: "...", SUPABASE_ANON_KEY: "...",
+ *     GEMINI_API_ENDPOINT: "/api/ai"   // optional server-side proxy
+ *   };</script>
+ *
+ * Use a server-side proxy for private keys (Gemini, payment gateways); the
+ * browser should only ever see public identifiers or a session-only demo key.
  */
 
+const injectedConfig =
+  (typeof window !== 'undefined' && window.__SAFARNAMA_CONFIG__) || {};
+
+function configValue(key) {
+  if (Object.prototype.hasOwnProperty.call(injectedConfig, key) && injectedConfig[key]) {
+    return String(injectedConfig[key]).trim();
+  }
+  if (typeof window !== 'undefined' && window[key]) {
+    return String(window[key]).trim();
+  }
+  return '';
+}
+
 export const ENV = {
-  // Google AI Studio API key (loaded dynamically via loadEnv() from .env/.env.local or window)
-  GEMINI_API_KEY: (typeof window !== 'undefined' && window.GEMINI_API_KEY) || "",
-  CARTO_API_KEY: (typeof window !== 'undefined' && window.CARTO_API_KEY) || "",
-  // Supabase Configuration (loaded dynamically via loadEnv() from .env/.env.local or window)
-  SUPABASE_URL: (typeof window !== 'undefined' && window.SUPABASE_URL) || "",
-  SUPABASE_ANON_KEY: (typeof window !== 'undefined' && window.SUPABASE_ANON_KEY) || ""
+  // Public Supabase identifier + anon key. Access control MUST be enforced by RLS.
+  SUPABASE_URL: configValue('SUPABASE_URL').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, ''),
+  SUPABASE_ANON_KEY: configValue('SUPABASE_ANON_KEY'),
+
+  // Optional server-side SafarAI proxy. When set, the key is sent as a request
+  // header to this endpoint instead of being embedded in a Google API URL.
+  GEMINI_API_ENDPOINT: configValue('GEMINI_API_ENDPOINT'),
+
+  // Placeholder only: supply at build/deploy time, never hardcode a real key.
+  GEMINI_API_KEY: configValue('GEMINI_API_KEY'),
+  CARTO_API_KEY: configValue('CARTO_API_KEY')
 };
 
 /**
- * Parses raw .env content into key-value pairs
- */
-function parseEnvContent(text) {
-  text.split('\n').forEach(line => {
-    const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
-      const [key, ...rest] = trimmed.split('=');
-      const k = key.trim();
-      const v = rest.join('=').trim().replace(/^["']|["']$/g, '');
-
-      if (k === 'GEMINI_API_KEY' && v) ENV.GEMINI_API_KEY = v;
-      if (k === 'CARTO_API_KEY' && v) ENV.CARTO_API_KEY = v;
-
-      // Supabase URL (supports common aliases and strips trailing /rest/v1 or slashes)
-      if (['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL', 'VITE_SUPABASE_URL'].includes(k) && v) {
-        ENV.SUPABASE_URL = v.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
-      }
-
-      // Supabase Anon Key (supports common aliases)
-      if (['SUPABASE_ANON_KEY', 'SUPABASE_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'VITE_SUPABASE_ANON_KEY'].includes(k) && v) {
-        ENV.SUPABASE_ANON_KEY = v;
-      }
-    }
-  });
-}
-
-/**
- * Attempts to read .env followed by .env.local (overrides base .env)
+ * Kept async for backwards compatibility with callers that previously tried to
+ * fetch '.env' files. Static hosts do not serve dotfiles, and reading secrets
+ * from the client is an anti-pattern, so no network request is made here.
  */
 export async function loadEnv() {
-  const envFiles = ['.env', '.env.local'];
-
-  for (const file of envFiles) {
-    try {
-      const res = await fetch(`${file}?t=${Date.now()}`);
-      if (res.ok) {
-        const text = await res.text();
-        parseEnvContent(text);
-      }
-    } catch {
-      // Ignored if file cannot be fetched (e.g., restricted or offline)
-    }
-  }
-
   return ENV;
 }

@@ -12,15 +12,15 @@ export default function HotelsPage() {
   const [modalHotel, setModalHotel] = useState(null);
   const [inquirySuccess, setInquirySuccess] = useState(false);
 
-  // Available destination filter options from data
+  // Derive destination filter options so newly added stays remain filterable.
+  const destinationNames = new Map(
+    INITIAL_HOTELS.map((hotel) => [hotel.destinationId, hotel.destinationName])
+  );
   const destinationOptions = [
     { id: 'all', label: 'All Locations' },
-    { id: 'hunza', label: 'Hunza Valley' },
-    { id: 'skardu', label: 'Skardu' },
-    { id: 'swat', label: 'Swat Valley' },
-    { id: 'fairy-meadows', label: 'Fairy Meadows' },
-    { id: 'neelum', label: 'Neelum Valley' },
-    { id: 'kaghan', label: 'Naran / Kaghan' }
+    ...Array.from(destinationNames.entries())
+      .filter(([id]) => Boolean(id))
+      .map(([id, name]) => ({ id, label: name })),
   ];
 
   const amenityOptions = [
@@ -38,7 +38,7 @@ export default function HotelsPage() {
         !q ||
         hotel.name.toLowerCase().includes(q) ||
         hotel.destinationName.toLowerCase().includes(q) ||
-        hotel.category.toLowerCase().includes(q);
+        (hotel.category || '').toLowerCase().includes(q);
 
       const matchDest =
         selectedDestination === 'all' || hotel.destinationId === selectedDestination;
@@ -53,11 +53,28 @@ export default function HotelsPage() {
 
   const handleInquireSubmit = (e) => {
     e.preventDefault();
+    try {
+      const data = new FormData(e.currentTarget);
+      const saved = JSON.parse(localStorage.getItem('safarnama_hotel_inquiries') || '[]');
+      const inquiries = Array.isArray(saved) ? saved : [];
+      inquiries.unshift({
+        hotelId: modalHotel?.id,
+        hotelName: modalHotel?.name,
+        name: data.get('guestName'),
+        phone: data.get('guestPhone'),
+        checkIn: data.get('checkIn'),
+        guests: data.get('guests'),
+        savedAt: new Date().toISOString(),
+      });
+      localStorage.setItem('safarnama_hotel_inquiries', JSON.stringify(inquiries.slice(0, 20)));
+    } catch (err) {
+      console.error('Could not save room inquiry:', err);
+    }
     setInquirySuccess(true);
     setTimeout(() => {
       setInquirySuccess(false);
       setModalHotel(null);
-    }, 2500);
+    }, 3500);
   };
 
   return (
@@ -257,8 +274,8 @@ export default function HotelsPage() {
                 {inquirySuccess ? (
                   <div className="inquiry-success-panel">
                     <i className="fa-solid fa-circle-check text-emerald"></i>
-                    <h4>Inquiry Received!</h4>
-                    <p>The management at {modalHotel.name} will reach out to you within 2 business hours regarding room availability.</p>
+                    <h4>Inquiry Saved</h4>
+                    <p>Your room inquiry for {modalHotel.name} has been saved in this browser. Hotel inquiry delivery is not connected yet, so no one has been notified.</p>
                   </div>
                 ) : (
                   <form onSubmit={handleInquireSubmit}>
@@ -278,6 +295,7 @@ export default function HotelsPage() {
                         <label className="form-label">Full Name</label>
                         <input
                           type="text"
+                          name="guestName"
                           required
                           className="form-input"
                           placeholder="Your name"
@@ -288,6 +306,7 @@ export default function HotelsPage() {
                         <label className="form-label">Contact Phone / WhatsApp</label>
                         <input
                           type="tel"
+                          name="guestPhone"
                           required
                           className="form-input"
                           placeholder="0300-1234567"
@@ -298,6 +317,7 @@ export default function HotelsPage() {
                         <label className="form-label">Check-in Date</label>
                         <input
                           type="date"
+                          name="checkIn"
                           required
                           className="form-input"
                         />
@@ -305,7 +325,7 @@ export default function HotelsPage() {
 
                       <div className="form-group">
                         <label className="form-label">Guests</label>
-                        <select className="form-input">
+                        <select className="form-input" name="guests">
                           <option>1 Guest</option>
                           <option>2 Guests</option>
                           <option>Family (3-4 Guests)</option>

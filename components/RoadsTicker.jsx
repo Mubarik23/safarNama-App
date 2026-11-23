@@ -9,9 +9,8 @@ export default function RoadsTicker() {
   return (
     <div id="roads-live-ticker" className="roads-ticker-bar" role="region" aria-label="Highway Status Updates">
       <div className="ticker-label">
-        <span className="live-pulsing-dot"></span>
         <i className="fa-solid fa-shield-halved"></i>
-        <span>NHMP HIGHWAY STATUS:</span>
+        <span>HIGHWAY REFERENCE:</span>
       </div>
 
       <div className="ticker-content-track">
@@ -24,7 +23,7 @@ export default function RoadsTicker() {
             >
               <span className="ticker-road-name">{alert.highway}</span>
               <span className={`badge-status badge-${alert.statusLevel || 'success'}`}>
-                {alert.status.includes('OPEN') ? 'OPEN' : alert.status}
+                {(alert.status || '').includes('OPEN') ? 'OPEN' : alert.status}
               </span>
               <span className="ticker-weather">
                 <i className="fa-solid fa-cloud-sun"></i> {alert.weather} • {alert.temperature}

@@ -1,143 +1,255 @@
 /* ==========================================================================
-   SafarNama PK - Design Tokens
-   Default: Light / Clean Mode | Dark Mode: [data-theme="dark"]
+   SafarNama PK - Design System Tokens
+   Direction: Editorial / Expedition Gazette & Field Registry
+   Light: Warm Bone Linen (#F6F4EE) + Deep Ink (#191816) + Alpine Pine (#1B4332)
+   Dark: Warm Charcoal (#141311) + Warm Bone (#EDE8DC) + Luminous Pine (#2D6A4F)
+   Typography: Fraunces (Editorial Serif) + Plus Jakarta Sans (Clean Body)
    ========================================================================== */
 
 :root,
 [data-theme="light"] {
-  /* Surfaces */
-  --bg-space-darker: #EFF4F8;
-  --bg-space:        #F8FAFC;
-  --bg-space-elevated: #FFFFFF;
-  --bg-space-card:   rgba(255, 255, 255, 0.92);
-  --bg-space-card-hover: rgba(255, 255, 255, 1);
+  /* Canvas & Surface Layers (Light Warm Raw Paper) */
+  --bg-page: #F6F4EE;
+  --bg-space: #F6F4EE;
+  --bg-space-darker: #EFECE3;
+  --bg-space-elevated: #EDE8DC;
+  --bg-space-card: #FFFFFF;
+  --bg-space-card-hover: #FCFBF9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #EDE8DC;
+  --bg-surface-hover: #E7E1D3;
+  --bg-subtle: #EFECE3;
+  --bg-input: #FFFFFF;
 
-  /* Glass / Cards (light mode = white cards with soft shadow) */
-  --glass-bg:        rgba(255, 255, 255, 0.9);
-  --glass-bg-hover:  rgba(255, 255, 255, 1);
-  --glass-bg-active: rgba(255, 255, 255, 1);
-  --glass-bg-subtle: rgba(248, 250, 252, 0.7);
-  --glass-bg-solid:  rgba(255, 255, 255, 0.98);
-  --glass-input:     rgba(255, 255, 255, 0.95);
+  /* Primary Brand: Alpine Pine */
+  --pk-primary: #1B4332;
+  --pk-primary-hover: #143527;
+  --pk-primary-light: #255842;
+  --pk-primary-subtle: #E8EFEA;
+  --pk-primary-border: #C8D8CF;
 
-  /* Borders */
-  --glass-border:       rgba(15, 23, 42, 0.08);
-  --glass-border-light: rgba(15, 23, 42, 0.12);
-  --glass-border-focus: rgba(16, 185, 129, 0.45);
-  --glass-inset:        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glass-inset-card:   inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  /* Accent Mapped to Alpine Pine */
+  --pk-accent: #1B4332;
+  --pk-accent-hover: #143527;
+  --pk-accent-light: #255842;
+  --pk-accent-subtle: #E8EFEA;
+  --pk-accent-border: #C8D8CF;
 
-  /* Emerald (Primary) */
-  --pk-emerald:       #10b981;
-  --pk-emerald-light: #34d399;
-  --pk-emerald-dark:  #059669;
-  --pk-emerald-glow:  rgba(16, 185, 129, 0.15);
-  --pk-emerald-tint:  #D1FAE5;
+  /* Legacy Color Compatibility */
+  --pk-emerald: #1B4332;
+  --pk-emerald-light: #255842;
+  --pk-emerald-dark: #143527;
+  --pk-emerald-glow: none;
+  --pk-emerald-tint: #E8EFEA;
 
-  /* Cyan (Secondary) */
-  --pk-cyan:          #0EA5E9;
-  --pk-cyan-light:    #38bdf8;
-  --pk-cyan-dark:     #0284c7;
-  --pk-cyan-glow:     rgba(14, 165, 233, 0.15);
+  --pk-cyan: #1B4332;
+  --pk-cyan-light: #255842;
+  --pk-cyan-dark: #143527;
+  --pk-cyan-glow: none;
+  --pk-sky: #1B4332;
+  --pk-sky-light: #255842;
+  --pk-sky-subtle: #E8EFEA;
+  --pk-sky-border: #C8D8CF;
 
-  /* Gold (Accent) */
-  --pk-gold:          #F59E0B;
-  --pk-gold-light:    #fbbf24;
-  --pk-gold-glow:     rgba(245, 158, 11, 0.15);
-  --pk-gold-tint:     #FEF3C7;
+  --pk-gold: #8C6D37;
+  --pk-gold-light: #8C6D37;
+  --pk-gold-glow: none;
+  --pk-gold-tint: #F3EFE6;
 
-  /* Ruby */
-  --pk-ruby:          #F43F5E;
-  --pk-ruby-glow:     rgba(244, 63, 94, 0.12);
-  --pk-ruby-tint:     #FFE4E6;
+  --pk-ruby: #8C3B2D;
+  --pk-ruby-glow: none;
+  --pk-ruby-tint: #F8ECE9;
 
-  /* Purple */
-  --pk-purple:        #8B5CF6;
-  --pk-purple-tint:   #EDE9FE;
+  --pk-purple: #1B4332;
+  --pk-purple-tint: #E8EFEA;
 
-  /* Typography */
-  --text-primary:   #0F172A;
-  --text-secondary: #475569;
-  --text-muted:     #94A3B8;
-  --text-white:     #ffffff;
-  --text-inverse:   #F8FAFC;
-
-  /* Backdrop blur */
-  --backdrop-blur:    blur(20px);
-  --backdrop-blur-sm: blur(10px);
-  --backdrop-blur-lg: blur(36px);
-
-  /* Shadows — light & clean */
-  --shadow-xs:     0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-sm:     0 2px 8px rgba(15, 23, 42, 0.07);
-  --shadow-md:     0 6px 24px rgba(15, 23, 42, 0.09);
-  --shadow-lg:     0 16px 48px rgba(15, 23, 42, 0.11);
-  --shadow-glass:  0 4px 24px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --shadow-card:   0 2px 12px rgba(15, 23, 42, 0.06);
-  --shadow-emerald: 0 6px 24px rgba(16, 185, 129, 0.22);
-  --shadow-cyan:    0 6px 24px rgba(14, 165, 233, 0.2);
+  /* Status Colors */
+  --pk-success: #1B4332;
+  --pk-success-bg: #E8EFEA;
+  --pk-success-light: #255842;
+  --pk-warning: #8C6D37;
+  --pk-warning-bg: #F5EFE4;
+  --pk-danger: #8C3B2D;
+  --pk-danger-bg: #F8ECE9;
+  --pk-info: #1B4332;
+  --pk-info-bg: #E8EFEA;
 
   /* Typography */
-  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-body:    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono:    'JetBrains Mono', monospace;
+  --text-primary: #191816;
+  --text-secondary: #4A463F;
+  --text-muted: #6E695E;
+  --text-light: #8A857A;
+  --text-white: #FFFFFF;
+  --text-inverse: #F6F4EE;
+  --text-gold: #8C6D37;
 
-  /* Transitions */
-  --transition-fast:   0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow:   0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Thin Print Borders */
+  --border-subtle: #DCD6C8;
+  --border-medium: #C6BFB1;
+  --border-strong: #191816;
+  --border-focus: #1B4332;
+  --border-color: #DCD6C8;
 
-  /* Radii */
-  --radius-xs:   6px;
-  --radius-sm:   10px;
-  --radius-md:   16px;
-  --radius-lg:   22px;
-  --radius-xl:   28px;
-  --radius-full: 9999px;
+  /* Optical Glass & Translucency */
+  --glass-bg: #FFFFFF;
+  --glass-bg-hover: #FCFBF9;
+  --glass-bg-active: #F6F4EE;
+  --glass-bg-subtle: #F6F4EE;
+  --glass-bg-solid: #FFFFFF;
+  --glass-input: #FFFFFF;
+  --glass-border: #DCD6C8;
+  --glass-border-light: #DCD6C8;
+  --glass-border-gold: #C6BFB1;
+  --glass-border-focus: #1B4332;
+  --glass-inset: none;
+  --glass-inset-card: none;
 
-  /* Layout */
-  --container-max: 1280px;
-  --header-height: 74px;
-  --sidebar-width: 420px;
+  --backdrop-blur: none;
+  --backdrop-blur-sm: none;
+  --backdrop-blur-lg: none;
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-card: none;
+  --shadow-card-hover: 2px 2px 0px #191816;
+  --shadow-glass: none;
+  --shadow-emerald: none;
+  --shadow-cyan: none;
+  --shadow-gold: none;
+  --shadow-navy: none;
+
+  --font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --transition-fast: 0.12s ease;
+  --transition-normal: 0.16s ease;
+  --transition-slow: 0.22s ease;
+
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-full: 4px;
+  --border-radius-xs: 2px;
+  --border-radius-sm: 2px;
+  --border-radius-md: 4px;
+  --border-radius-lg: 4px;
+  --border-radius-xl: 4px;
+  --border-radius-full: 4px;
+
+  --container-max: 1320px;
+  --header-height: 68px;
+  --mobile-nav-height: 60px;
 }
 
-/* ─── Dark Mode Overrides ─────────────────────────────────────────── */
+/* ==========================================================================
+   Editorial Night / Dark Mode
+   Warm Charcoal Ground with Warm Bone Typographic Contrast
+   ========================================================================== */
 [data-theme="dark"] {
-  --bg-space-darker:    #04060d;
-  --bg-space:           #050810;
-  --bg-space-elevated:  #070b14;
-  --bg-space-card:      rgba(255, 255, 255, 0.04);
-  --bg-space-card-hover: rgba(255, 255, 255, 0.08);
+  /* Canvas & Surface Layers (Deep Warm Night Paper) */
+  --bg-page: #141311;
+  --bg-space: #141311;
+  --bg-space-darker: #0E0D0B;
+  --bg-space-elevated: #24221D;
+  --bg-space-card: #1A1916;
+  --bg-space-card-hover: #22201C;
+  --bg-surface: #1A1916;
+  --bg-surface-elevated: #24221D;
+  --bg-surface-hover: #2B2923;
+  --bg-subtle: #1F1D19;
+  --bg-input: #1A1916;
 
-  --glass-bg:        rgba(255, 255, 255, 0.045);
-  --glass-bg-hover:  rgba(255, 255, 255, 0.085);
-  --glass-bg-active: rgba(255, 255, 255, 0.12);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.025);
-  --glass-bg-solid:  rgba(10, 16, 30, 0.92);
-  --glass-input:     rgba(15, 23, 42, 0.65);
+  /* Primary Brand: Luminous Alpine Forest Pine */
+  --pk-primary: #2D6A4F;
+  --pk-primary-hover: #388463;
+  --pk-primary-light: #40916C;
+  --pk-primary-subtle: #193326;
+  --pk-primary-border: #2D6A4F;
 
-  --glass-border:       rgba(255, 255, 255, 0.09);
-  --glass-border-light: rgba(255, 255, 255, 0.16);
-  --glass-border-focus: rgba(56, 189, 248, 0.5);
-  --glass-inset:        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --glass-inset-card:   inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --pk-accent: #2D6A4F;
+  --pk-accent-hover: #388463;
+  --pk-accent-light: #40916C;
+  --pk-accent-subtle: #193326;
+  --pk-accent-border: #2D6A4F;
 
-  --pk-emerald-tint:  rgba(16, 185, 129, 0.12);
-  --pk-gold-tint:     rgba(245, 158, 11, 0.12);
-  --pk-ruby-tint:     rgba(244, 63, 94, 0.12);
-  --pk-purple-tint:   rgba(139, 92, 246, 0.12);
+  --pk-emerald: #2D6A4F;
+  --pk-emerald-light: #40916C;
+  --pk-emerald-dark: #1B4332;
+  --pk-emerald-glow: none;
+  --pk-emerald-tint: #193326;
 
-  --text-primary:   #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted:     #64748B;
-  --text-inverse:   #050810;
+  --pk-cyan: #2D6A4F;
+  --pk-cyan-light: #40916C;
+  --pk-cyan-dark: #1B4332;
+  --pk-cyan-glow: none;
+  --pk-sky: #2D6A4F;
+  --pk-sky-light: #40916C;
+  --pk-sky-subtle: #193326;
+  --pk-sky-border: #2D6A4F;
 
-  --shadow-xs:     0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-sm:     0 4px 16px rgba(0, 0, 0, 0.28);
-  --shadow-md:     0 12px 36px rgba(0, 0, 0, 0.35);
-  --shadow-lg:     0 24px 60px rgba(0, 0, 0, 0.45);
-  --shadow-glass:  0 20px 60px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-card:   0 8px 32px rgba(0, 0, 0, 0.3);
-  --shadow-emerald: 0 8px 32px rgba(16, 185, 129, 0.28);
-  --shadow-cyan:    0 8px 32px rgba(56, 189, 248, 0.25);
+  --pk-gold: #C29B4A;
+  --pk-gold-light: #D4AF5E;
+  --pk-gold-glow: none;
+  --pk-gold-tint: #2A2416;
+
+  --pk-ruby: #B85340;
+  --pk-ruby-glow: none;
+  --pk-ruby-tint: #2C1814;
+
+  --pk-purple: #2D6A4F;
+  --pk-purple-tint: #193326;
+
+  /* Status Colors */
+  --pk-success: #2D6A4F;
+  --pk-success-bg: #193326;
+  --pk-success-light: #40916C;
+  --pk-warning: #C29B4A;
+  --pk-warning-bg: #2A2416;
+  --pk-danger: #B85340;
+  --pk-danger-bg: #2C1814;
+  --pk-info: #2D6A4F;
+  --pk-info-bg: #193326;
+
+  /* Typography (Warm Bone & Linen) */
+  --text-primary: #EDE8DC;
+  --text-secondary: #ABA496;
+  --text-muted: #7E786B;
+  --text-light: #5E584D;
+  --text-white: #FFFFFF;
+  --text-inverse: #141311;
+  --text-gold: #D4AF5E;
+
+  /* Thin Print Borders for Dark Ground */
+  --border-subtle: #2C2923;
+  --border-medium: #3E3A32;
+  --border-strong: #EDE8DC;
+  --border-focus: #2D6A4F;
+  --border-color: #2C2923;
+
+  /* Surfaces & Materials */
+  --glass-bg: #1A1916;
+  --glass-bg-hover: #22201C;
+  --glass-bg-active: #292722;
+  --glass-bg-subtle: #141311;
+  --glass-bg-solid: #1A1916;
+  --glass-input: #1A1916;
+  --glass-border: #2C2923;
+  --glass-border-light: #3E3A32;
+  --glass-border-gold: #3E3A32;
+  --glass-border-focus: #2D6A4F;
+  --glass-inset: none;
+  --glass-inset-card: none;
+
+  --shadow-card-hover: 2px 2px 0px #000000;
+}
+
+/* Backwards-compatible aliases used by older stylesheet rules */
+:root {
+  --slate-950: #020617;
+  --white: #FFFFFF;
 }

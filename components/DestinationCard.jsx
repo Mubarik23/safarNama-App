@@ -102,8 +102,10 @@ export default function DestinationCard({ destination }) {
             <Link
               href={`/destinations/${destination.id}`}
               className="btn-primary-sm"
+              title={`Book or explore ${destination.name}`}
             >
-              View Details
+              <i className="fa-solid fa-calendar-check"></i>
+              <span>Book Place</span>
             </Link>
           </div>
         </div>

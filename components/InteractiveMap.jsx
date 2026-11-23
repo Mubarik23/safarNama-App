@@ -7,6 +7,10 @@ import { INITIAL_DESTINATIONS } from '../lib/data/destinations';
 import { INITIAL_HOTELS } from '../lib/data/hotels';
 import { INITIAL_ROAD_ALERTS } from '../lib/data/roadAlerts';
 
+// Pakistan geographical center & default zoom
+const PAKISTAN_CENTER = [30.3753, 69.3451];
+const DEFAULT_ZOOM = 6;
+
 export default function InteractiveMap({ initialFocusId = null, height = 'calc(100vh - 160px)' }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -18,10 +22,6 @@ export default function InteractiveMap({ initialFocusId = null, height = 'calc(1
   const [viewMode, setViewMode] = useState('split'); // 'split' | 'map-only' | 'list-only'
   const [mapLoaded, setMapLoaded] = useState(false);
   const [mapError, setMapError] = useState(null);
-
-  // Pakistan geographical center & default zoom
-  const PAKISTAN_CENTER = [30.3753, 69.3451];
-  const DEFAULT_ZOOM = 6;
 
   // Initialize Leaflet map safely
   useEffect(() => {
@@ -35,6 +35,8 @@ export default function InteractiveMap({ initialFocusId = null, height = 'calc(1
       if (!L) {
         attempts++;
         if (attempts > 30) {
+          if (checkInterval) clearInterval(checkInterval);
+          checkInterval = null;
           setMapError('Interactive map engine could not load. Please check your network connection.');
         }
         return;
@@ -222,15 +224,26 @@ export default function InteractiveMap({ initialFocusId = null, height = 'calc(1
       });
     }
 
-    // If initialFocusId provided, focus on that destination
-    if (initialFocusId) {
-      const target = INITIAL_DESTINATIONS.find((d) => d.id === initialFocusId);
-      if (target && target.coordinates) {
-        map.flyTo(target.coordinates, 10, { duration: 1.5 });
-        setSelectedPlace({ ...target, type: 'destination' });
-      }
+  }, [mapLoaded, activeFilter, searchQuery]);
+
+  // Focus the map on a deep-linked destination only when the link changes,
+  // not on every keystroke in the search box.
+  useEffect(() => {
+    if (!mapLoaded || !mapInstanceRef.current || !initialFocusId) return;
+    const target = INITIAL_DESTINATIONS.find((d) => d.id === initialFocusId);
+    if (target && target.coordinates) {
+      mapInstanceRef.current.flyTo(target.coordinates, 10, { duration: 1.5 });
+      setSelectedPlace({ ...target, type: 'destination' });
     }
-  }, [mapLoaded, activeFilter, searchQuery, initialFocusId]);
+  }, [mapLoaded, initialFocusId]);
+
+  // The canvas stays mounted in list-only mode (hidden with CSS) so Leaflet
+  // keeps its DOM node. Refresh its size whenever the layout becomes visible.
+  useEffect(() => {
+    if (viewMode === 'list-only') return undefined;
+    const timer = setTimeout(() => mapInstanceRef.current?.invalidateSize(), 200);
+    return () => clearTimeout(timer);
+  }, [viewMode]);
 
   const resetToPakistanCenter = () => {
     if (mapInstanceRef.current) {
@@ -576,22 +589,23 @@ export default function InteractiveMap({ initialFocusId = null, height = 'calc(1
           </aside>
         )}
 
-        {/* Map Canvas */}
-        {viewMode !== 'list-only' && (
-          <div className="map-canvas-container">
-            {mapError && (
-              <div className="map-error-banner">
-                <i className="fa-solid fa-triangle-exclamation"></i>
-                <span>{mapError}</span>
-              </div>
-            )}
-            <div
-              id="pakistan-interactive-map"
-              ref={mapContainerRef}
-              className="leaflet-map-canvas"
-            />
-          </div>
-        )}
+        {/* Map Canvas: keep mounted in list-only mode so Leaflet is never detached */}
+        <div
+          className="map-canvas-container"
+          style={viewMode === 'list-only' ? { display: 'none' } : undefined}
+        >
+          {mapError && (
+            <div className="map-error-banner">
+              <i className="fa-solid fa-triangle-exclamation"></i>
+              <span>{mapError}</span>
+            </div>
+          )}
+          <div
+            id="pakistan-interactive-map"
+            ref={mapContainerRef}
+            className="leaflet-map-canvas"
+          />
+        </div>
       </div>
     </div>
   );

@@ -1,9 +1,25 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { INITIAL_TRANSPORT } from '../../lib/data/transport';
 
 export default function TransportPage() {
+  const [bookingNotice, setBookingNotice] = useState('');
+
+  const selectVehicle = (vehicle) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('safarnama_vehicle_requests') || '[]');
+      const requests = Array.isArray(saved) ? saved : [];
+      requests.unshift({ vehicleId: vehicle.id, name: vehicle.name, savedAt: new Date().toISOString() });
+      localStorage.setItem('safarnama_vehicle_requests', JSON.stringify(requests.slice(0, 20)));
+      setBookingNotice(`${vehicle.name} saved to this browser. Vehicle booking is not connected yet.`);
+    } catch (err) {
+      console.error('Could not save vehicle selection:', err);
+      setBookingNotice(`You selected ${vehicle.name}. Vehicle booking is not connected yet.`);
+    }
+  };
+
   return (
     <div className="section-container">
       <div className="page-header-box">
@@ -16,6 +32,16 @@ export default function TransportPage() {
           with seasoned mountain drivers experienced on Babusar Pass, Deosai, and the Karakoram Highway.
         </p>
       </div>
+
+      {bookingNotice && (
+        <div className="transport-booking-notice" role="status">
+          <i className="fa-solid fa-circle-info text-teal"></i>
+          <span>{bookingNotice}</span>
+          <button type="button" onClick={() => setBookingNotice('')} aria-label="Dismiss notice">
+            <i className="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      )}
 
       <div className="destinations-grid" style={{ marginTop: '30px' }}>
         {INITIAL_TRANSPORT.map((vehicle) => (
@@ -63,7 +89,7 @@ export default function TransportPage() {
                 </div>
                 <button
                   className="btn-primary-sm"
-                  onClick={() => alert(`Selected ${vehicle.name}! Driver assigned upon confirmation.`)}
+                  onClick={() => selectVehicle(vehicle)}
                 >
                   Book Vehicle
                 </button>

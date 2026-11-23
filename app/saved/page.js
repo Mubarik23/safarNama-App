@@ -35,9 +35,14 @@ export default function SavedPlacesPage() {
 
   const clearAllSaved = () => {
     if (confirm('Are you sure you want to remove all saved destinations?')) {
-      localStorage.setItem('yt_saved_places', JSON.stringify([]));
-      setSavedIds([]);
-      window.dispatchEvent(new Event('yt_saved_updated'));
+      try {
+        localStorage.setItem('yt_saved_places', JSON.stringify([]));
+        setSavedIds([]);
+        window.dispatchEvent(new Event('yt_saved_updated'));
+      } catch (err) {
+        console.error('Could not clear saved places:', err);
+        alert('Your browser blocked storage access, so saved places could not be cleared.');
+      }
     }
   };
 

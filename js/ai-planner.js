@@ -9,7 +9,9 @@ import { ENV } from './config.js';
 
 export class SafarAIPlanner {
   constructor() {
-    this.apiKey = localStorage.getItem('safarnama_gemini_api_key') || ENV.GEMINI_API_KEY || '';
+    // SECURITY: API keys are never read from (or written to) localStorage.
+    // Only a build/deploy-time placeholder or a session-only in-memory key is used.
+    this.apiKey = ENV.GEMINI_API_KEY || '';
     this.chatHistory = [
       {
         sender: 'ai',
@@ -17,21 +19,22 @@ export class SafarAIPlanner {
       }
     ];
     this.GEMINI_MODEL = 'gemini-3.6-flash';   // Verified active model for Google AI Studio keys
-    this.GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${this.GEMINI_MODEL}:generateContent`;
+    this.GEMINI_ENDPOINT = `${this.apiBase()}/${this.GEMINI_MODEL}:generateContent`;
+  }
+
+  /** Configurable server proxy, falling back to Google's public Gemini endpoint. */
+  apiBase() {
+    return (ENV.GEMINI_API_ENDPOINT || 'https://generativelanguage.googleapis.com/v1beta/models').replace(/\/+$/, '');
   }
 
   setApiKey(key) {
+    // Session-only: the key lives in memory and disappears on page reload.
+    // For persistent use, configure a server-side proxy via ENV.GEMINI_API_ENDPOINT.
     this.apiKey = (key || '').trim();
-    if (this.apiKey) {
-      localStorage.setItem('safarnama_gemini_api_key', this.apiKey);
-    } else {
-      localStorage.removeItem('safarnama_gemini_api_key');
-    }
   }
 
   getApiKey() {
-    const local = (localStorage.getItem('safarnama_gemini_api_key') || '').trim();
-    return local || (this.apiKey || ENV.GEMINI_API_KEY || '').trim();
+    return (this.apiKey || ENV.GEMINI_API_KEY || '').trim();
   }
 
   // Models to try in order — auto-discovers which one works for this API key
@@ -49,11 +52,12 @@ export class SafarAIPlanner {
     // Try the current model first
     const models = [this.GEMINI_MODEL, ...this.FALLBACK_MODELS.filter(m => m !== this.GEMINI_MODEL)];
     for (const model of models) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+      const endpoint = `${this.apiBase()}/${model}:generateContent`;
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          // Send the key in a header so it is not leaked in URLs, history or logs.
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify(body)
         });
         const data = await res.json();
@@ -66,7 +70,7 @@ export class SafarAIPlanner {
             if (model !== this.GEMINI_MODEL) {
               console.log(`SafarAI: switched to model "${model}"`);
               this.GEMINI_MODEL = model;
-              this.GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+              this.GEMINI_ENDPOINT = `${this.apiBase()}/${model}:generateContent`;
             }
             return { ok: true, text, model };
           }
@@ -483,7 +487,7 @@ ${roadContext}
 
     // No key at all — show guidance
     if (!key) {
-      return `⚠️ **No Gemini API Key set.**\n\nTo enable live AI responses:\n1. Go to **Settings** (key icon in header)\n2. Paste your Google AI Studio API key\n3. Get a free key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)\n\n---\n*Showing local answer:*\n\n${this.localAskAssistant(userQuestion)}`;
+      return `⚠️ **No Gemini API Key set.**\n\nTo enable live AI responses:\n1. Set GEMINI_API_ENDPOINT to a server-side proxy at build/deploy time (recommended), or\n2. Paste a Google AI Studio key in Settings for this browser session only (never stored)\n3. Get a free key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)\n\n---\n*Showing local answer:*\n\n${this.localAskAssistant(userQuestion)}`;
     }
 
     try {
