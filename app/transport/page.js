@@ -43,59 +43,50 @@ export default function TransportPage() {
         </div>
       )}
 
-      <div className="destinations-grid" style={{ marginTop: '30px' }}>
+      <div className="fleet-grid">
         {INITIAL_TRANSPORT.map((vehicle) => (
-          <div key={vehicle.id} className="glass-panel" style={{ overflow: 'hidden', borderRadius: '20px' }}>
-            <div style={{ position: 'relative', height: '220px', width: '100%' }}>
+          <article key={vehicle.id} className="fleet-card">
+            <div className="fleet-image-wrap">
               <Image
                 src={vehicle.image}
                 alt={vehicle.name}
                 fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                style={{ objectFit: 'cover' }}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               />
-              <span className="dest-badge" style={{ position: 'absolute', top: '12px', left: '12px' }}>
-                {vehicle.category}
-              </span>
-              <span className="dest-badge" style={{ position: 'absolute', top: '12px', right: '12px', background: 'rgba(15, 23, 42, 0.85)', color: '#38bdf8' }}>
+              <span className="fleet-category">{vehicle.category}</span>
+              <span className="fleet-capacity">
                 <i className="fa-solid fa-users"></i> {vehicle.capacity}
               </span>
             </div>
 
-            <div style={{ padding: '20px' }}>
-              <h3 style={{ fontSize: '1.2rem', color: '#f8fafc', marginBottom: '6px' }}>{vehicle.name}</h3>
-              <p style={{ fontSize: '0.85rem', color: '#94a3b8', marginBottom: '12px' }}>
-                <strong>Capacity:</strong> {vehicle.capacity} • {vehicle.driverIncluded ? 'Chauffeur Included' : 'Self Drive'}
+            <div className="fleet-card-body">
+              <h3>{vehicle.name}</h3>
+              <p className="fleet-meta">
+                <strong>Capacity:</strong> {vehicle.capacity} · {vehicle.driverIncluded ? 'Chauffeur Included' : 'Self Drive'}
               </p>
 
-              <div style={{ fontSize: '0.8rem', color: '#38bdf8', marginBottom: '12px' }}>
-                <i className="fa-solid fa-route"></i> <strong>Suitable For:</strong> {vehicle.terrainSuitability}
+              <div className="fleet-terrain">
+                <i className="fa-solid fa-route"></i>
+                <span><strong>Suitable for</strong> {vehicle.terrainSuitability}</span>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px' }}>
-                {vehicle.features.slice(0, 3).map((f, i) => (
-                  <span key={i} className="highlight-pill" style={{ fontSize: '0.75rem' }}>
-                    ✓ {f}
-                  </span>
+              <div className="fleet-features">
+                {vehicle.features.slice(0, 3).map((feature, index) => (
+                  <span key={index}><i className="fa-solid fa-check"></i> {feature}</span>
                 ))}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+              <div className="fleet-card-footer">
                 <div>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Rate Per Day</span>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#10b981' }}>
-                    PKR {vehicle.ratePerDayPKR.toLocaleString()}
-                  </div>
+                  <span className="fleet-rate-label">Rate per day</span>
+                  <div className="fleet-rate">PKR {vehicle.ratePerDayPKR.toLocaleString()}</div>
                 </div>
-                <button
-                  className="btn-primary-sm"
-                  onClick={() => selectVehicle(vehicle)}
-                >
-                  Book Vehicle
+                <button className="btn-primary-sm" onClick={() => selectVehicle(vehicle)}>
+                  Book vehicle
                 </button>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </div>

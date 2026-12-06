@@ -74,7 +74,7 @@ class SafarNamaApp {
       gate.innerHTML = '';
     }
     if (shell) {
-      shell.style.display = 'block';
+      shell.style.display = '';
     }
     this.renderHeader();
     this.renderMobileDrawer();
@@ -138,7 +138,7 @@ class SafarNamaApp {
       <div class="auth-gate-card">
         <div class="auth-gate-header">
           <div class="auth-gate-brand-logo">
-            <img src="images/logo.jpg" alt="SafarNama Logo" class="auth-gate-logo-img" onerror="this.style.display='none'" />
+            <img src="images/logo-icon.png" alt="SafarNama Logo" class="auth-gate-logo-img" onerror="this.style.display='none'" />
           </div>
           <h1 class="auth-gate-title">SafarNama <span class="brand-badge-pk" style="font-size:0.9rem">PK 🇵🇰</span></h1>
           <p class="auth-gate-tagline">Pakistan's Real-Time Domestic Tour & Travel Ecosystem</p>
@@ -515,8 +515,20 @@ class SafarNamaApp {
     this.unlockAppShell();
     this.renderHeader();
     this.renderRoadsTicker();
-    this.navigateTo('home');
-    console.log("[SafarNama] app.init() complete: header & home rendered!");
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const hashView = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
+    const initialView = (urlParams && urlParams.get('view')) || hashView || 'home';
+    this.navigateTo(initialView);
+    console.log(`[SafarNama] app.init() complete: header & ${initialView} rendered!`);
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('hashchange', () => {
+        const v = window.location.hash.replace('#', '');
+        if (v && v !== this.currentView) {
+          this.navigateTo(v);
+        }
+      });
+    }
 
     try {
       adminConsole.init();
@@ -595,6 +607,9 @@ class SafarNamaApp {
 
   navigateTo(viewId, params = {}) {
     this.currentView = viewId;
+    if (typeof history !== 'undefined' && history.replaceState) {
+      history.replaceState(null, '', `#${viewId}`);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // Update active nav links across desktop navbar, mobile drawer, and bottom navigation
@@ -669,8 +684,7 @@ class SafarNamaApp {
         <!-- Logo & Pakistan Flag Brand -->
         <div class="header-brand" onclick="window.safarnamaApp.navigateTo('home')" style="cursor: pointer;">
           <div class="brand-logo-img-wrap">
-            <img src="images/logo.jpg" alt="SafarNama" class="brand-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-            <div class="brand-logo-icon" style="display:none"><i class="fa-solid fa-mountain-sun"></i></div>
+            <img src="images/logo-icon.png" alt="SafarNama" class="brand-logo-img" />
           </div>
           <div class="brand-text">
             <div class="brand-name">SafarNama <span class="brand-badge-pk">PK 🇵🇰</span></div>
@@ -1261,8 +1275,7 @@ class SafarNamaApp {
       <div class="drawer-header">
         <div class="header-brand" onclick="window.safarnamaApp.navigateTo('home'); window.safarnamaApp.closeMobileMenu();">
           <div class="brand-logo-img-wrap">
-            <img src="images/logo.jpg" alt="SafarNama" class="brand-logo-img brand-logo-img-sm" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-            <div class="brand-logo-icon" style="display:none"><i class="fa-solid fa-mountain-sun"></i></div>
+            <img src="images/logo-icon.png" alt="SafarNama" class="brand-logo-img brand-logo-img-sm" />
           </div>
           <div class="brand-text">
             <div class="brand-name">SafarNama <span class="brand-badge-pk">PK 🇵🇰</span></div>
@@ -1492,8 +1505,7 @@ class SafarNamaApp {
 
         <div class="auth-modal-header">
           <div class="brand-logo-img-wrap" style="margin-bottom:0.5rem">
-            <img src="images/logo.jpg" alt="SafarNama" class="brand-logo-img brand-logo-img-auth" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-            <div class="brand-logo-icon" style="display:none;width:52px;height:52px;font-size:1.4rem"><i class="fa-solid fa-mountain-sun"></i></div>
+            <img src="images/logo-icon.png" alt="SafarNama" class="brand-logo-img brand-logo-img-auth" />
           </div>
           <h2 style="margin:0.5rem 0 0.2rem">SafarNama PK</h2>
           <p class="text-muted" style="font-size:0.85rem;margin:0">Pakistan's Travel Ecosystem</p>

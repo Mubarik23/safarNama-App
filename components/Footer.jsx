@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function Footer() {
@@ -6,8 +7,14 @@ export default function Footer() {
       <div className="footer-grid">
         <div className="footer-brand-col">
           <div className="header-brand">
-            <div className="brand-logo-icon">
-              <i className="fa-solid fa-mountain-sun"></i>
+            <div className="brand-logo-img-wrap">
+              <Image
+                src="/images/logo-icon.png"
+                alt="SafarNama"
+                width={36}
+                height={36}
+                className="brand-logo-img brand-logo-img-sm"
+              />
             </div>
             <div className="brand-text">
               <span className="brand-name">
@@ -47,6 +54,7 @@ export default function Footer() {
             <li><Link href="/road-status">Live Highway Alerts (NHMP)</Link></li>
             <li><Link href="/trips">Step-by-Step Trip Builder</Link></li>
             <li><Link href="/saved">My Saved Places</Link></li>
+            <li><Link href="/auth">Sign In / Traveler Account</Link></li>
           </ul>
         </div>
 

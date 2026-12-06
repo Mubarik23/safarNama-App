@@ -20,6 +20,11 @@ dist/
 .env.development.local
 .env.test.local
 .env.production.local
+mobile/.env
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
 
 # Operating System Files
 .DS_Store

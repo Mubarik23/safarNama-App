@@ -1,8 +1,24 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
+import { createClient } from '../lib/supabase/client';
+
+function resolveUserDisplay(sbUser) {
+  if (!sbUser) return null;
+  const email = sbUser.email || '';
+  const rawName =
+    sbUser.user_metadata?.full_name ||
+    (email ? email.split('@')[0].replace(/[._-]+/g, ' ') : 'Traveler');
+  const fullName = rawName
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+    .join(' ');
+  return { email, fullName: fullName || 'Traveler', isCloud: true };
+}
 
 export default function Header() {
   const pathname = usePathname();
@@ -10,6 +26,8 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [savedCount, setSavedCount] = useState(0);
   const [placesDropdownOpen, setPlacesDropdownOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   useEffect(() => {
     let currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
@@ -31,13 +49,48 @@ export default function Header() {
       }
     };
 
+    const syncLocalUser = () => {
+      try {
+        const raw = localStorage.getItem('safarnama_web_user');
+        if (raw) {
+          setUser(JSON.parse(raw));
+        } else {
+          setUser(null);
+        }
+      } catch {
+        setUser(null);
+      }
+    };
+
     updateCount();
     window.addEventListener('storage', updateCount);
     window.addEventListener('yt_saved_updated', updateCount);
 
+    const supabase = createClient();
+    let subscription = null;
+
+    if (supabase) {
+      supabase.auth
+        .getUser()
+        .then(({ data }) => {
+          setUser(resolveUserDisplay(data?.user));
+        })
+        .catch(() => {});
+
+      const authRes = supabase.auth.onAuthStateChange((_event, session) => {
+        setUser(resolveUserDisplay(session?.user));
+      });
+      subscription = authRes?.data?.subscription || null;
+    } else {
+      syncLocalUser();
+      window.addEventListener('safarnama_auth_changed', syncLocalUser);
+    }
+
     return () => {
       window.removeEventListener('storage', updateCount);
       window.removeEventListener('yt_saved_updated', updateCount);
+      window.removeEventListener('safarnama_auth_changed', syncLocalUser);
+      subscription?.unsubscribe();
     };
   }, []);
 
@@ -70,7 +123,30 @@ export default function Header() {
   useEffect(() => {
     setMobileMenuOpen(false);
     setPlacesDropdownOpen(false);
+    setUserMenuOpen(false);
   }, [pathname]);
+
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    if (supabase) {
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        // continue local cleanup
+      }
+    }
+    try {
+      localStorage.removeItem('safarnama_web_user');
+    } catch {
+      // ignore
+    }
+    setUser(null);
+    setUserMenuOpen(false);
+    setMobileMenuOpen(false);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('safarnama_auth_changed'));
+    }
+  };
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
@@ -111,8 +187,14 @@ export default function Header() {
       <div className="header-inner">
         {/* SafarNama PK Brand Logo */}
         <Link href="/" className="header-brand" onClick={() => setMobileMenuOpen(false)}>
-          <div className="brand-logo-icon">
-            <i className="fa-solid fa-mountain-sun"></i>
+          <div className="brand-logo-img-wrap">
+            <Image
+              src="/images/logo-icon.png"
+              alt="SafarNama"
+              width={40}
+              height={40}
+              className="brand-logo-img"
+            />
           </div>
           <div className="brand-text">
             <span className="brand-name">
@@ -240,6 +322,61 @@ export default function Header() {
             <i className={`fa-solid ${theme === 'dark' ? 'fa-sun' : 'fa-moon'}`}></i>
           </button>
 
+          {/* Sign In / Traveler Account */}
+          {user ? (
+            <div className="header-user-wrapper">
+              <button
+                type="button"
+                className="header-user-btn"
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                aria-expanded={userMenuOpen}
+                aria-label="Traveler Account Menu"
+              >
+                <span className="header-user-avatar-dot">
+                  {(user.fullName || user.email || 'T').charAt(0).toUpperCase()}
+                </span>
+                <span className="header-user-name">
+                  {(user.fullName || 'Account').split(' ')[0]}
+                </span>
+                <i className="fa-solid fa-chevron-down" style={{ fontSize: '0.68rem' }}></i>
+              </button>
+              {userMenuOpen && (
+                <div className="header-user-dropdown">
+                  <div className="header-user-dropdown-meta">
+                    <strong>{user.fullName}</strong>
+                    <small>{user.email}</small>
+                  </div>
+                  <Link
+                    href="/auth"
+                    className="header-user-dropdown-item"
+                    onClick={() => setUserMenuOpen(false)}
+                  >
+                    <i className="fa-solid fa-user"></i> My Account &amp; Profile
+                  </Link>
+                  <Link
+                    href="/saved"
+                    className="header-user-dropdown-item"
+                    onClick={() => setUserMenuOpen(false)}
+                  >
+                    <i className="fa-solid fa-bookmark"></i> Saved Places
+                  </Link>
+                  <button
+                    type="button"
+                    className="header-user-dropdown-item signout"
+                    onClick={handleSignOut}
+                  >
+                    <i className="fa-solid fa-right-from-bracket"></i> Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link href="/auth" className="header-auth-btn" title="Sign In or Create Account">
+              <i className="fa-solid fa-right-to-bracket"></i>
+              <span>Sign In</span>
+            </Link>
+          )}
+
           {/* Responsive Mobile Menu Toggle Button */}
           <button
             type="button"
@@ -311,6 +448,48 @@ export default function Header() {
             })}
 
             <div className="mobile-drawer-footer">
+              {user ? (
+                <div className="mobile-drawer-auth-row">
+                  <Link
+                    href="/auth"
+                    className="header-auth-btn"
+                    style={{ flex: 1, justifyContent: 'center' }}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <i className="fa-solid fa-user"></i>
+                    <span>{user.fullName}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="header-auth-btn"
+                    onClick={handleSignOut}
+                  >
+                    <i className="fa-solid fa-right-from-bracket"></i>
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="mobile-drawer-auth-row">
+                  <Link
+                    href="/auth"
+                    className="header-auth-btn"
+                    style={{ flex: 1, justifyContent: 'center' }}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <i className="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In</span>
+                  </Link>
+                  <Link
+                    href="/auth?tab=signup"
+                    className="header-auth-btn"
+                    style={{ flex: 1, justifyContent: 'center' }}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <i className="fa-solid fa-user-plus"></i>
+                    <span>Sign Up</span>
+                  </Link>
+                </div>
+              )}
               <Link
                 href="/trips"
                 className="btn-primary"
