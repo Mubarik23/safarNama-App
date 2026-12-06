@@ -1,6 +1,7 @@
 {
   "name": "safarnama-pk",
   "version": "1.0.0",
+  "description": "SafarNama PK — Pakistan's real-time domestic travel ecosystem for guided tours, mountain stays, 4x4 fleet rentals, spatial maps, and highway clearance (Next.js 15, Flutter & Supabase).",
   "private": true,
   "scripts": {
     "dev": "next dev",
