@@ -20,6 +20,11 @@ function formatNameFromEmail(email) {
 function dispatchAuthUpdate() {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('safarnama_auth_changed'));
+    try {
+      localStorage.setItem('safarnama_auth_sync', String(Date.now()));
+    } catch {
+      // ignore storage errors
+    }
   }
 }
 
@@ -55,6 +60,26 @@ function AuthContent() {
 
   useEffect(() => {
     setTab(searchParams.get('tab') === 'signup' ? 'signup' : 'login');
+
+    const confirmed = searchParams.get('confirmed');
+    const authErrorParam = searchParams.get('auth_error');
+
+    if (confirmed === '1') {
+      setPendingVerificationEmail('');
+      setErrorMsg('');
+      setSuccessMsg('Email confirmed! You are now signed in.');
+      dispatchAuthUpdate();
+    } else if (authErrorParam) {
+      setPendingVerificationEmail('');
+      setSuccessMsg('');
+      if (/code verifier|pkce/i.test(authErrorParam)) {
+        setErrorMsg(
+          'Your email link was opened in a different browser or session. Your email may already be confirmed — please sign in below.'
+        );
+      } else {
+        setErrorMsg(authErrorParam);
+      }
+    }
   }, [searchParams]);
 
   useEffect(() => {
@@ -97,6 +122,8 @@ function AuthContent() {
               setProfileName(metaName);
               setProfilePhone(metaPhone);
               setProfileCity(metaCity);
+              setPendingVerificationEmail('');
+              dispatchAuthUpdate();
             }
           }
         } catch {
@@ -135,6 +162,7 @@ function AuthContent() {
         const resolvedName =
           sbUser.user_metadata?.full_name || formatNameFromEmail(sbUser.email);
         const resolvedPhone = sbUser.user_metadata?.phone || '';
+        setPendingVerificationEmail('');
         setUser({
           id: sbUser.id,
           email: sbUser.email || '',
@@ -151,9 +179,30 @@ function AuthContent() {
       dispatchAuthUpdate();
     });
 
+    const handleStorageSync = (e) => {
+      if (e.key === 'safarnama_auth_sync') {
+        loadSession();
+      }
+    };
+    const handleFocusSync = () => {
+      loadSession();
+    };
+    const handleVisibilitySync = () => {
+      if (document.visibilityState === 'visible') {
+        loadSession();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageSync);
+    window.addEventListener('focus', handleFocusSync);
+    document.addEventListener('visibilitychange', handleVisibilitySync);
+
     return () => {
       active = false;
       listener?.subscription?.unsubscribe();
+      window.removeEventListener('storage', handleStorageSync);
+      window.removeEventListener('focus', handleFocusSync);
+      document.removeEventListener('visibilitychange', handleVisibilitySync);
     };
   }, [supabase]);
 
@@ -309,6 +358,12 @@ function AuthContent() {
         const { error } = await supabase.auth.resend({
           type: 'signup',
           email: pendingVerificationEmail,
+          options: {
+            emailRedirectTo:
+              typeof window !== 'undefined'
+                ? `${window.location.origin}/auth/callback`
+                : undefined,
+          },
         });
         if (error) {
           setErrorMsg(error.message);
@@ -477,37 +532,6 @@ function AuthContent() {
 
         {loading ? (
           <div className="auth-loading-state">Checking traveler session...</div>
-        ) : pendingVerificationEmail ? (
-          <div className="auth-verify-box">
-            <div className="auth-verify-icon">
-              <i className="fa-solid fa-envelope-open-text"></i>
-            </div>
-            <h2>Confirm Your Email</h2>
-            <p>
-              We sent a verification link to <strong>{pendingVerificationEmail}</strong>. Open
-              your inbox and confirm your email to activate your SafarNama account.
-            </p>
-            <button
-              type="button"
-              className="auth-submit-btn"
-              disabled={submitting}
-              onClick={handleResendVerification}
-            >
-              <i className="fa-solid fa-paper-plane"></i>{' '}
-              {submitting ? 'Sending...' : 'Resend Verification Email'}
-            </button>
-            <button
-              type="button"
-              className="auth-secondary-btn"
-              onClick={() => {
-                setPendingVerificationEmail('');
-                setTab('login');
-                clearFeedback();
-              }}
-            >
-              Back to Sign In
-            </button>
-          </div>
         ) : user ? (
           <div className="auth-account-view">
             <div className="auth-account-banner">
@@ -580,6 +604,37 @@ function AuthContent() {
               onClick={handleSignOut}
             >
               <i className="fa-solid fa-right-from-bracket"></i> Sign Out
+            </button>
+          </div>
+        ) : pendingVerificationEmail ? (
+          <div className="auth-verify-box">
+            <div className="auth-verify-icon">
+              <i className="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <h2>Confirm Your Email</h2>
+            <p>
+              We sent a verification link to <strong>{pendingVerificationEmail}</strong>. Open
+              your inbox and confirm your email to activate your SafarNama account.
+            </p>
+            <button
+              type="button"
+              className="auth-submit-btn"
+              disabled={submitting}
+              onClick={handleResendVerification}
+            >
+              <i className="fa-solid fa-paper-plane"></i>{' '}
+              {submitting ? 'Sending...' : 'Resend Verification Email'}
+            </button>
+            <button
+              type="button"
+              className="auth-secondary-btn"
+              onClick={() => {
+                setPendingVerificationEmail('');
+                setTab('login');
+                clearFeedback();
+              }}
+            >
+              Back to Sign In
             </button>
           </div>
         ) : (

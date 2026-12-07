@@ -68,19 +68,35 @@ export default function Header() {
 
     const supabase = createClient();
     let subscription = null;
+    let refreshCloudUser = null;
+    let handleStorageSync = null;
 
     if (supabase) {
-      supabase.auth
-        .getUser()
-        .then(({ data }) => {
-          setUser(resolveUserDisplay(data?.user));
-        })
-        .catch(() => {});
+      refreshCloudUser = () => {
+        supabase.auth
+          .getUser()
+          .then(({ data }) => {
+            setUser(resolveUserDisplay(data?.user));
+          })
+          .catch(() => {});
+      };
+
+      refreshCloudUser();
 
       const authRes = supabase.auth.onAuthStateChange((_event, session) => {
         setUser(resolveUserDisplay(session?.user));
       });
       subscription = authRes?.data?.subscription || null;
+
+      handleStorageSync = (e) => {
+        if (e.key === 'safarnama_auth_sync') {
+          refreshCloudUser();
+        }
+      };
+
+      window.addEventListener('focus', refreshCloudUser);
+      window.addEventListener('safarnama_auth_changed', refreshCloudUser);
+      window.addEventListener('storage', handleStorageSync);
     } else {
       syncLocalUser();
       window.addEventListener('safarnama_auth_changed', syncLocalUser);
@@ -90,6 +106,13 @@ export default function Header() {
       window.removeEventListener('storage', updateCount);
       window.removeEventListener('yt_saved_updated', updateCount);
       window.removeEventListener('safarnama_auth_changed', syncLocalUser);
+      if (refreshCloudUser) {
+        window.removeEventListener('focus', refreshCloudUser);
+        window.removeEventListener('safarnama_auth_changed', refreshCloudUser);
+      }
+      if (handleStorageSync) {
+        window.removeEventListener('storage', handleStorageSync);
+      }
       subscription?.unsubscribe();
     };
   }, []);
