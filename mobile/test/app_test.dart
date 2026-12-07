@@ -5,9 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:safarnama_pk/core/theme/theme_provider.dart';
 import 'package:safarnama_pk/core/utils/formatters.dart';
+import 'package:safarnama_pk/features/ai_planner/data/ai_planner_service.dart';
+import 'package:safarnama_pk/features/ai_planner/presentation/ai_planner_screen.dart';
 import 'package:safarnama_pk/features/auth/presentation/auth_screen.dart';
 import 'package:safarnama_pk/features/booking/presentation/booking_wizard_screen.dart';
 import 'package:safarnama_pk/main.dart';
+import 'package:safarnama_pk/shared/data/pakistan_seed_data.dart';
 import 'package:safarnama_pk/shared/models/travel_models.dart';
 
 void main() {
@@ -53,6 +56,22 @@ void main() {
     test('formats PKR currency with comma separators', () {
       expect(AppFormatters.pkr(68500), 'PKR 68,500');
       expect(AppFormatters.pkr(144000), 'PKR 144,000');
+    });
+
+    test('generates local SafarAI itinerary with exact days and positive PKR totals', () {
+      final hunza = PakistanSeedData.destinations.first;
+      final plan = AiPlannerService.generateLocalItinerary(
+        destination: hunza,
+        days: 5,
+        travelersCount: 3,
+        travelerGroup: 'Friends',
+        comfortTier: 'Standard',
+        departureCity: 'Lahore',
+      );
+      expect(plan.schedule.length, 5);
+      expect(plan.budget.totalPkr, greaterThan(0));
+      expect(plan.budget.perPersonPkr, greaterThan(0));
+      expect(plan.packingTips, isNotEmpty);
     });
   });
 
@@ -152,6 +171,41 @@ void main() {
 
       expect(find.text('Reservation Recorded'), findsOneWidget);
       expect(find.textContaining('BK-PK-'), findsOneWidget);
+    });
+
+    testWidgets('SafarAI planner generates day-by-day itinerary and PKR budget', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+          ],
+          child: const MaterialApp(home: AiPlannerScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final generateBtn = find.widgetWithText(FilledButton, 'Generate Day-by-Day Plan');
+      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      await tester.tap(generateBtn);
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Estimated PKR Budget'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Estimated PKR Budget'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Day 1'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Day 1'), findsOneWidget);
     });
   });
 }

@@ -219,10 +219,10 @@ class _SafarDrawer extends ConsumerWidget {
                   ListTile(
                     leading: Icon(Icons.auto_awesome_outlined, color: p.gold),
                     title: const Text('SafarAI Trip Planner'),
-                    subtitle: const Text('Edge Function AI Itinerary (v1.1 Preview)'),
+                    subtitle: const Text('Day-by-day PKR itinerary builder'),
                     onTap: () {
                       Navigator.pop(context);
-                      _showAiPlannerPreview(context);
+                      context.push('/ai-planner');
                     },
                   ),
                   Divider(color: p.borderSubtle),
@@ -263,41 +263,6 @@ class _SafarDrawer extends ConsumerWidget {
                 'SECP Registered · PTDC Certified\n${AppConstants.supportPhone}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showAiPlannerPreview(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SectionKicker(label: 'Planned for v1.1', icon: Icons.auto_awesome),
-            const SizedBox(height: 10),
-            Text(
-              'SafarAI Edge Itinerary Generator',
-              style: Theme.of(ctx).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'In version 1.1, SafarAI connects to a rate-limited Supabase Edge Function to generate custom day-by-day PKR itineraries without exposing LLM API keys in the client binary.',
-              style: Theme.of(ctx).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            PrimaryButton(
-              label: 'Browse Guided Tours Now',
-              fullWidth: true,
-              onPressed: () {
-                Navigator.pop(ctx);
-                navigationShell.goBranch(1);
-              },
             ),
           ],
         ),

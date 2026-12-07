@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/ai_planner/presentation/ai_planner_screen.dart';
 import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/booking/presentation/booking_wizard_screen.dart';
 import '../../features/booking/presentation/my_bookings_screen.dart';
@@ -112,6 +113,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         path: '/bookings',
         builder: (context, state) => const MyBookingsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/ai-planner',
+        builder: (context, state) => const AiPlannerScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
