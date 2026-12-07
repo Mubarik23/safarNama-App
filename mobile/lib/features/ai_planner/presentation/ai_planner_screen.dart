@@ -21,7 +21,16 @@ class AiPlannerScreen extends ConsumerStatefulWidget {
 class _AiPlannerScreenState extends ConsumerState<AiPlannerScreen> {
   static const _service = AiPlannerService();
 
-  static const _departureCities = ['Islamabad', 'Lahore', 'Karachi', 'Peshawar'];
+  static const _quickDepartureCities = [
+    'Islamabad',
+    'Lahore',
+    'Karachi',
+    'Peshawar',
+    'Quetta',
+    'Gwadar',
+    'Turbat',
+    'Khuzdar',
+  ];
   static const _travelerGroups = ['Solo', 'Couple', 'Family', 'Friends'];
   static const _comfortTiers = ['Budget', 'Standard', 'Luxury'];
 
@@ -161,10 +170,38 @@ class _AiPlannerScreenState extends ConsumerState<AiPlannerScreen> {
 
                 Text('2. Departure City', style: textTheme.titleMedium),
                 const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  key: ValueKey(_departureCity),
+                  initialValue: _departureCity,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Select any city (All Balochistan & Major Hubs)',
+                    prefixIcon: Icon(Icons.location_city_outlined),
+                  ),
+                  items: AiPlannerService.allDepartureCities
+                      .map(
+                        (city) => DropdownMenuItem<String>(
+                          value: city,
+                          child: Text(
+                            AiPlannerService.balochistanCities.contains(city)
+                                ? '$city (Balochistan)'
+                                : city,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setState(() => _departureCity = val);
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: _departureCities.map((city) {
+                  children: _quickDepartureCities.map((city) {
                     return ChoiceChip(
                       label: Text(city),
                       selected: _departureCity == city,

@@ -223,6 +223,79 @@ class GeneratedItinerary {
 class AiPlannerService {
   const AiPlannerService();
 
+  static const List<String> majorDepartureCities = [
+    'Islamabad',
+    'Lahore',
+    'Karachi',
+    'Peshawar',
+    'Multan',
+    'Faisalabad',
+  ];
+
+  static const List<String> balochistanCities = [
+    'Quetta',
+    'Gwadar',
+    'Turbat',
+    'Khuzdar',
+    'Hub',
+    'Chaman',
+    'Zhob',
+    'Sibi',
+    'Loralai',
+    'Pishin',
+    'Qilla Abdullah',
+    'Qilla Saifullah',
+    'Ziarat',
+    'Mastung',
+    'Kalat',
+    'Surab',
+    'Nushki',
+    'Dalbandin',
+    'Chagai',
+    'Kharan',
+    'Washuk',
+    'Panjgur',
+    'Awaran',
+    'Uthal (Lasbela)',
+    'Bela',
+    'Ormara',
+    'Pasni',
+    'Jiwani',
+    'Gaddani',
+    'Dera Murad Jamali',
+    'Dera Allah Yar',
+    'Usta Muhammad',
+    'Sohbatpur',
+    'Jhal Magsi',
+    'Dhadar (Kachhi)',
+    'Dera Bugti',
+    'Kohlu',
+    'Barkhan',
+    'Duki',
+    'Harnai',
+    'Musakhel',
+    'Sherani',
+  ];
+
+  static const List<String> allDepartureCities = [
+    ...majorDepartureCities,
+    ...balochistanCities,
+  ];
+
+  static const Set<String> _coastalBalochistanCities = {
+    'Gwadar',
+    'Turbat',
+    'Pasni',
+    'Ormara',
+    'Jiwani',
+    'Panjgur',
+    'Awaran',
+    'Hub',
+    'Uthal (Lasbela)',
+    'Bela',
+    'Gaddani',
+  };
+
   Future<GeneratedItinerary> generateItinerary({
     required Destination destination,
     required int days,
@@ -430,12 +503,24 @@ class AiPlannerService {
     final baseRoomPerNight = 14000 * tierMultiplier;
     final stayPkr = (rooms * nights * baseRoomPerNight).round();
 
-    final cityTransitBonus = switch (departureCity) {
-      'Karachi' => 28000,
-      'Lahore' => 12000,
-      'Peshawar' => 8000,
-      _ => 4000, // Islamabad
-    };
+    final isBalochistanOrigin = balochistanCities.contains(departureCity);
+    final int cityTransitBonus;
+    if (isBalochistanOrigin) {
+      if (destination.id == 'gwadar') {
+        cityTransitBonus = _coastalBalochistanCities.contains(departureCity) ? 6000 : 11000;
+      } else {
+        cityTransitBonus = 24000;
+      }
+    } else {
+      cityTransitBonus = switch (departureCity) {
+        'Karachi' => 28000,
+        'Multan' => 16000,
+        'Faisalabad' => 14000,
+        'Lahore' => 12000,
+        'Peshawar' => 8000,
+        _ => 4000, // Islamabad
+      };
+    }
     final vehiclePerDay = (destination.roadStatus.toLowerCase().contains('4x4') ? 19000 : 14500) *
         (comfortTier == 'Luxury' ? 1.35 : 1.0);
     final transportPkr = ((safeDays * vehiclePerDay) + (cityTransitBonus * safeGuests * 0.4)).round();

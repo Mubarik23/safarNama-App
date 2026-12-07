@@ -72,6 +72,21 @@ void main() {
       expect(plan.budget.totalPkr, greaterThan(0));
       expect(plan.budget.perPersonPkr, greaterThan(0));
       expect(plan.packingTips, isNotEmpty);
+
+      expect(
+        AiPlannerService.balochistanCities,
+        containsAll(['Quetta', 'Gwadar', 'Turbat', 'Khuzdar', 'Zhob', 'Pishin', 'Dera Murad Jamali']),
+      );
+      final quettaPlan = AiPlannerService.generateLocalItinerary(
+        destination: hunza,
+        days: 4,
+        travelersCount: 2,
+        travelerGroup: 'Couple',
+        comfortTier: 'Standard',
+        departureCity: 'Quetta',
+      );
+      expect(quettaPlan.departureCity, 'Quetta');
+      expect(quettaPlan.budget.totalPkr, greaterThan(0));
     });
   });
 
@@ -188,7 +203,11 @@ void main() {
       await tester.pumpAndSettle();
 
       final generateBtn = find.widgetWithText(FilledButton, 'Generate Day-by-Day Plan');
-      await tester.drag(find.byType(ListView), const Offset(0, -500));
+      await tester.scrollUntilVisible(
+        generateBtn,
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(generateBtn);
       await tester.pumpAndSettle();

@@ -255,30 +255,41 @@ class BookingManager {
                 <option value="Chaman" ${data.departureCity === 'Chaman' ? 'selected' : ''}>Chaman</option>
                 <option value="Zhob" ${data.departureCity === 'Zhob' ? 'selected' : ''}>Zhob</option>
                 <option value="Sibi" ${data.departureCity === 'Sibi' ? 'selected' : ''}>Sibi</option>
-                <option value="Dera Bugti" ${data.departureCity === 'Dera Bugti' ? 'selected' : ''}>Dera Bugti</option>
                 <option value="Loralai" ${data.departureCity === 'Loralai' ? 'selected' : ''}>Loralai</option>
-                <option value="Nushki" ${data.departureCity === 'Nushki' ? 'selected' : ''}>Nushki</option>
-                <option value="Dalbandin" ${data.departureCity === 'Dalbandin' ? 'selected' : ''}>Dalbandin</option>
-                <option value="Panjgur" ${data.departureCity === 'Panjgur' ? 'selected' : ''}>Panjgur</option>
-                <option value="Kharan" ${data.departureCity === 'Kharan' ? 'selected' : ''}>Kharan</option>
-                <option value="Awaran" ${data.departureCity === 'Awaran' ? 'selected' : ''}>Awaran</option>
+                <option value="Pishin" ${data.departureCity === 'Pishin' ? 'selected' : ''}>Pishin</option>
+                <option value="Qilla Abdullah" ${data.departureCity === 'Qilla Abdullah' ? 'selected' : ''}>Qilla Abdullah</option>
+                <option value="Qilla Saifullah" ${data.departureCity === 'Qilla Saifullah' ? 'selected' : ''}>Qilla Saifullah</option>
+                <option value="Ziarat" ${data.departureCity === 'Ziarat' ? 'selected' : ''}>Ziarat</option>
                 <option value="Mastung" ${data.departureCity === 'Mastung' ? 'selected' : ''}>Mastung</option>
                 <option value="Kalat" ${data.departureCity === 'Kalat' ? 'selected' : ''}>Kalat</option>
+                <option value="Surab" ${data.departureCity === 'Surab' ? 'selected' : ''}>Surab</option>
+                <option value="Nushki" ${data.departureCity === 'Nushki' ? 'selected' : ''}>Nushki</option>
+                <option value="Dalbandin" ${data.departureCity === 'Dalbandin' ? 'selected' : ''}>Dalbandin</option>
+                <option value="Chagai" ${data.departureCity === 'Chagai' ? 'selected' : ''}>Chagai</option>
+                <option value="Kharan" ${data.departureCity === 'Kharan' ? 'selected' : ''}>Kharan</option>
+                <option value="Washuk" ${data.departureCity === 'Washuk' ? 'selected' : ''}>Washuk (Basima)</option>
+                <option value="Panjgur" ${data.departureCity === 'Panjgur' ? 'selected' : ''}>Panjgur</option>
+                <option value="Awaran" ${data.departureCity === 'Awaran' ? 'selected' : ''}>Awaran</option>
                 <option value="Lasbela" ${data.departureCity === 'Lasbela' ? 'selected' : ''}>Lasbela (Uthal)</option>
+                <option value="Bela" ${data.departureCity === 'Bela' ? 'selected' : ''}>Bela</option>
                 <option value="Ormara" ${data.departureCity === 'Ormara' ? 'selected' : ''}>Ormara</option>
                 <option value="Pasni" ${data.departureCity === 'Pasni' ? 'selected' : ''}>Pasni</option>
-                <option value="Surab" ${data.departureCity === 'Surab' ? 'selected' : ''}>Surab</option>
-                <option value="Harnai" ${data.departureCity === 'Harnai' ? 'selected' : ''}>Harnai</option>
-                <option value="Ziarat" ${data.departureCity === 'Ziarat' ? 'selected' : ''}>Ziarat</option>
-                <option value="Bela" ${data.departureCity === 'Bela' ? 'selected' : ''}>Bela</option>
-                <option value="Washuk" ${data.departureCity === 'Washuk' ? 'selected' : ''}>Washuk (Basima)</option>
-                <option value="Musakhel" ${data.departureCity === 'Musakhel' ? 'selected' : ''}>Musakhel</option>
-                <option value="Sherani" ${data.departureCity === 'Sherani' ? 'selected' : ''}>Sherani (Mughal Kot)</option>
-                <option value="Kech" ${data.departureCity === 'Kech' ? 'selected' : ''}>Kech (Mand)</option>
+                <option value="Jiwani" ${data.departureCity === 'Jiwani' ? 'selected' : ''}>Jiwani</option>
+                <option value="Gaddani" ${data.departureCity === 'Gaddani' ? 'selected' : ''}>Gaddani</option>
+                <option value="Dera Murad Jamali" ${data.departureCity === 'Dera Murad Jamali' ? 'selected' : ''}>Dera Murad Jamali</option>
+                <option value="Dera Allah Yar" ${data.departureCity === 'Dera Allah Yar' ? 'selected' : ''}>Dera Allah Yar</option>
+                <option value="Usta Muhammad" ${data.departureCity === 'Usta Muhammad' ? 'selected' : ''}>Usta Muhammad</option>
+                <option value="Sohbatpur" ${data.departureCity === 'Sohbatpur' ? 'selected' : ''}>Sohbatpur</option>
                 <option value="Jhal Magsi" ${data.departureCity === 'Jhal Magsi' ? 'selected' : ''}>Jhal Magsi</option>
+                <option value="Dhadar" ${data.departureCity === 'Dhadar' ? 'selected' : ''}>Dhadar (Kachhi)</option>
+                <option value="Dera Bugti" ${data.departureCity === 'Dera Bugti' ? 'selected' : ''}>Dera Bugti</option>
                 <option value="Kohlu" ${data.departureCity === 'Kohlu' ? 'selected' : ''}>Kohlu</option>
                 <option value="Barkhan" ${data.departureCity === 'Barkhan' ? 'selected' : ''}>Barkhan</option>
                 <option value="Duki" ${data.departureCity === 'Duki' ? 'selected' : ''}>Duki</option>
+                <option value="Harnai" ${data.departureCity === 'Harnai' ? 'selected' : ''}>Harnai</option>
+                <option value="Musakhel" ${data.departureCity === 'Musakhel' ? 'selected' : ''}>Musakhel</option>
+                <option value="Sherani" ${data.departureCity === 'Sherani' ? 'selected' : ''}>Sherani (Mughal Kot)</option>
+                <option value="Kech" ${data.departureCity === 'Kech' ? 'selected' : ''}>Kech (Mand)</option>
               </optgroup>
             </select>
           </div>
