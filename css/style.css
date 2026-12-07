@@ -8201,8 +8201,9 @@ h1, h2, h3, h4, h5, h6,
 .btn-emerald:hover,
 .btn-booking-search:hover,
 .btn-search-submit:hover {
-  background: #143527 !important;
-  border-color: #143527 !important;
+  background: var(--pk-primary-hover) !important;
+  color: var(--text-inverse) !important;
+  border-color: var(--pk-primary-hover) !important;
   transform: translate(1px, 1px) !important;
   box-shadow: none !important;
 }
@@ -8966,11 +8967,11 @@ p, span, li, td, th, label, legend, figcaption {
 }
 
 a {
-  color: var(--pk-primary) !important;
+  color: inherit;
 }
 
 a:hover {
-  color: var(--pk-primary-hover) !important;
+  color: var(--pk-primary-hover);
 }
 
 .text-muted, .text-secondary {
@@ -9002,7 +9003,7 @@ a:hover {
 }
 
 [data-theme="dark"] a {
-  color: var(--pk-primary) !important;
+  color: inherit;
 }
 
 [data-theme="dark"] .text-muted,
@@ -9204,6 +9205,32 @@ a:hover {
   background: var(--bg-surface-elevated) !important;
   color: var(--text-primary) !important;
   border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-primary-sm,
+[data-theme="dark"] .btn-emerald,
+[data-theme="dark"] .btn-booking-search,
+[data-theme="dark"] .btn-search-submit,
+[data-theme="dark"] a.btn-primary,
+[data-theme="dark"] a.btn-primary-sm,
+[data-theme="dark"] a.btn-emerald {
+  background: var(--pk-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--pk-primary) !important;
+}
+
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .btn-primary-sm:hover,
+[data-theme="dark"] .btn-emerald:hover,
+[data-theme="dark"] .btn-booking-search:hover,
+[data-theme="dark"] .btn-search-submit:hover,
+[data-theme="dark"] a.btn-primary:hover,
+[data-theme="dark"] a.btn-primary-sm:hover,
+[data-theme="dark"] a.btn-emerald:hover {
+  background: var(--pk-primary-hover) !important;
+  color: #ffffff !important;
+  border-color: var(--pk-primary-hover) !important;
 }
 
 /* ─── Filter / category pills ───────────────────────────────────────── */

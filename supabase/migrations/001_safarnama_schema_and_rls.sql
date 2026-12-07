@@ -13,9 +13,7 @@ create table if not exists public.profiles (
   phone text not null default '',
   cnic text not null default '',
   city text not null default 'Islamabad',
-  role text not null default 'traveler' check (role in ('traveler', 'admin')
-
-  
+  role text not null default 'traveler' check (role in ('traveler', 'admin')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -207,14 +205,17 @@ alter table public.bookings enable row level security;
 alter table public.payments enable row level security;
 
 -- PROFILES: Users read/update own profile; cannot self-promote to admin
+drop policy if exists "Users can view own profile or admin can view all" on public.profiles;
 create policy "Users can view own profile or admin can view all"
   on public.profiles for select
   using (auth.uid() = id or public.is_admin());
 
+drop policy if exists "Users can insert own traveler profile" on public.profiles;
 create policy "Users can insert own traveler profile"
   on public.profiles for insert
   with check (auth.uid() = id and role = 'traveler');
 
+drop policy if exists "Users can update own profile without changing role" on public.profiles;
 create policy "Users can update own profile without changing role"
   on public.profiles for update
   using (auth.uid() = id or public.is_admin())
@@ -224,51 +225,65 @@ create policy "Users can update own profile without changing role"
   );
 
 -- CATALOGUE TABLES: Public read (supports guest browsing), Admin-only write
+drop policy if exists "Public read destinations" on public.destinations;
 create policy "Public read destinations"
   on public.destinations for select to anon, authenticated using (true);
+drop policy if exists "Admin write destinations" on public.destinations;
 create policy "Admin write destinations"
   on public.destinations for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists "Public read tours" on public.tours;
 create policy "Public read tours"
   on public.tours for select to anon, authenticated using (true);
+drop policy if exists "Admin write tours" on public.tours;
 create policy "Admin write tours"
   on public.tours for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists "Public read hotels" on public.hotels;
 create policy "Public read hotels"
   on public.hotels for select to anon, authenticated using (true);
+drop policy if exists "Admin write hotels" on public.hotels;
 create policy "Admin write hotels"
   on public.hotels for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists "Public read vehicles" on public.vehicles;
 create policy "Public read vehicles"
   on public.vehicles for select to anon, authenticated using (true);
+drop policy if exists "Admin write vehicles" on public.vehicles;
 create policy "Admin write vehicles"
   on public.vehicles for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists "Public read road_status" on public.road_status;
 create policy "Public read road_status"
   on public.road_status for select to anon, authenticated using (true);
+drop policy if exists "Admin write road_status" on public.road_status;
 create policy "Admin write road_status"
   on public.road_status for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
 -- BOOKINGS: Users read/create/cancel only their own bookings; Admin can manage all
+drop policy if exists "Users read own bookings" on public.bookings;
 create policy "Users read own bookings"
   on public.bookings for select to authenticated
   using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "Users create own bookings" on public.bookings;
 create policy "Users create own bookings"
   on public.bookings for insert to authenticated
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users update own bookings" on public.bookings;
 create policy "Users update own bookings"
   on public.bookings for update to authenticated
   using (auth.uid() = user_id or public.is_admin())
   with check (auth.uid() = user_id or public.is_admin());
 
 -- PAYMENTS: Users read/create payments for their own bookings; server Edge Function verifies paid status
+drop policy if exists "Users read own payments" on public.payments;
 create policy "Users read own payments"
   on public.payments for select to authenticated
   using (
@@ -279,6 +294,7 @@ create policy "Users read own payments"
     or public.is_admin()
   );
 
+drop policy if exists "Users insert own pending payments" on public.payments;
 create policy "Users insert own pending payments"
   on public.payments for insert to authenticated
   with check (

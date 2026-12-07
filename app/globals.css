@@ -4448,8 +4448,9 @@ a {
 .btn-primary:hover,
 .btn-primary-sm:hover,
 .btn-emerald:hover {
-  background: #143527 !important;
-  border-color: #143527 !important;
+  background: var(--pk-primary-hover) !important;
+  color: var(--text-inverse) !important;
+  border-color: var(--pk-primary-hover) !important;
   transform: translate(1px, 1px) !important;
   box-shadow: none !important;
 }
@@ -4971,11 +4972,11 @@ p, span, li, td, th, label, legend, figcaption {
 }
 
 a {
-  color: var(--pk-primary) !important;
+  color: inherit;
 }
 
 a:hover {
-  color: var(--pk-primary-hover) !important;
+  color: var(--pk-primary-hover);
 }
 
 .text-muted, .text-secondary {
@@ -5007,7 +5008,7 @@ a:hover {
 }
 
 [data-theme="dark"] a {
-  color: var(--pk-primary) !important;
+  color: inherit;
 }
 
 [data-theme="dark"] .text-muted,
@@ -5209,6 +5210,70 @@ a:hover {
   background: var(--bg-surface-elevated) !important;
   color: var(--text-primary) !important;
   border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-primary-sm,
+[data-theme="dark"] .btn-emerald,
+[data-theme="dark"] a.btn-primary,
+[data-theme="dark"] a.btn-primary-sm,
+[data-theme="dark"] a.btn-emerald,
+[data-theme="dark"] .popup-btn-primary,
+[data-theme="dark"] a.popup-btn-primary,
+[data-theme="dark"] .header-auth-btn,
+[data-theme="dark"] a.header-auth-btn {
+  background: var(--pk-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--pk-primary) !important;
+}
+
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .btn-primary-sm:hover,
+[data-theme="dark"] .btn-emerald:hover,
+[data-theme="dark"] a.btn-primary:hover,
+[data-theme="dark"] a.btn-primary-sm:hover,
+[data-theme="dark"] a.btn-emerald:hover,
+[data-theme="dark"] .popup-btn-primary:hover,
+[data-theme="dark"] a.popup-btn-primary:hover,
+[data-theme="dark"] .header-auth-btn:hover,
+[data-theme="dark"] a.header-auth-btn:hover {
+  background: var(--pk-primary-hover) !important;
+  color: #ffffff !important;
+  border-color: var(--pk-primary-hover) !important;
+}
+
+[data-theme="dark"] .btn-icon-map,
+[data-theme="dark"] a.btn-icon-map {
+  background-color: var(--bg-surface-elevated) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .btn-icon-map:hover,
+[data-theme="dark"] a.btn-icon-map:hover {
+  background-color: var(--pk-primary-subtle) !important;
+  border-color: var(--pk-primary) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .yt-save-btn {
+  background-color: rgba(20, 19, 17, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .yt-save-btn.is-saved {
+  background-color: var(--pk-primary) !important;
+  border-color: var(--pk-primary) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .dest-title a {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .dest-title a:hover {
+  color: var(--pk-primary-light) !important;
 }
 
 /* ─── Filter / category pills ───────────────────────────────────────── */
